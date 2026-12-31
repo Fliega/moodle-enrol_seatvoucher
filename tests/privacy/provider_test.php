@@ -36,6 +36,7 @@ use enrol_seatvoucher\local\invites;
 use enrol_seatvoucher\local\pools;
 use enrol_seatvoucher\local\seats;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\privacy\provider::class)]
 /**
  * Tests for the privacy provider.
  *

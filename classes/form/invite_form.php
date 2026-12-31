@@ -77,7 +77,7 @@ class invite_form extends \moodleform {
         if ($data['type'] === 'link') {
             $problem = (int)$data['uses'] < 1
                 ? get_string('error_usesclient', 'enrol_seatvoucher')
-                : invites::check_number($pool, (int)$data['uses']);
+                : invites::check_number($pool, (int)$data['uses'], true);
             return $problem ? $errors + ['uses' => $problem] : $errors;
         }
         [$good, $bad] = invites::parse_addresses($data['emails'] ?? '');
@@ -88,7 +88,11 @@ class invite_form extends \moodleform {
             $errors['emails'] = get_string('required');
         } else if (count($good) > invites::MAX_ADDRESSES) {
             $errors['emails'] = get_string('error_toomany', 'enrol_seatvoucher', invites::MAX_ADDRESSES);
-        } else if ($problem = invites::check_number($pool, count($good))) {
+        } else if (
+            // Whoever adds one name to a list and pastes all of it again needs a seat for this one only.
+            ($new = count(invites::missing((int)$pool->id, $good)))
+            && $problem = invites::check_number($pool, $new)
+        ) {
             $errors['emails'] = $problem;
         }
         return $errors;

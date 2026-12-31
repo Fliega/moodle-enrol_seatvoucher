@@ -26,6 +26,8 @@
 
 namespace enrol_seatvoucher\local;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\local\access::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\local\report::class)]
 /**
  * Tests for the rights in pools.
  *
@@ -136,5 +138,49 @@ final class access_test extends \advanced_testcase {
         }
         $this->setGuestUser();
         $this->assertNull(access::client((int)$pool->orgid));
+    }
+
+    /**
+     * In the portal a pool of another client looks like one that does not exist, so nobody can count the pools of the site.
+     */
+    public function test_foreign_pool_looks_unknown(): void {
+        $this->resetAfterTest();
+        $own = $this->gen()->create_pool();
+        $foreign = $this->gen()->create_pool();
+        $manager = $this->getDataGenerator()->create_user();
+        $this->gen()->create_manager(['orgid' => $own->orgid, 'userid' => $manager->id]);
+        $this->setUser($manager);
+        [$pool, $access] = access::open((int)$own->id, true);
+        $this->assertEquals($own->id, $pool->id);
+        $this->assertFalse($access->staff);
+        $answers = [];
+        foreach ([(int)$foreign->id, (int)$foreign->id + 100] as $id) {
+            try {
+                access::open($id, true);
+            } catch (\moodle_exception $e) {
+                $answers[] = [get_class($e), $e->getMessage()];
+            }
+        }
+        $this->assertCount(2, $answers);
+        $this->assertSame($answers[0], $answers[1]);
+    }
+
+    /**
+     * Rights are read for each organisation: a manager of two clients has in each only what was given there.
+     */
+    public function test_manager_of_two_clients(): void {
+        $this->resetAfterTest();
+        $one = $this->gen()->create_pool();
+        $two = $this->gen()->create_pool();
+        $manager = $this->getDataGenerator()->create_user();
+        $id = $this->gen()->create_manager(['orgid' => $one->orgid, 'userid' => $manager->id, 'issue' => 1, 'revoke' => 0]);
+        $this->gen()->create_manager(['orgid' => $two->orgid, 'userid' => $manager->id, 'issue' => 0, 'revoke' => 1]);
+        $this->setUser($manager);
+        $rights = fn($pool) => [access::client((int)$pool->orgid)->issue, access::client((int)$pool->orgid)->release];
+        $this->assertSame([[true, false], [false, true]], [$rights($one), $rights($two)]);
+        managers::remove($id);
+        $this->assertNull(access::client((int)$one->orgid));
+        $this->assertTrue(access::is_client_manager());
+        $this->assertSame([(int)$two->orgid], array_map('intval', array_keys(managers::organisations((int)$manager->id))));
     }
 }

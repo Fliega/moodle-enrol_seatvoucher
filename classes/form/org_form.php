@@ -46,11 +46,11 @@ class org_form extends \moodleform {
         $mform->setType('id', PARAM_INT);
 
         $mform->addElement('text', 'name', get_string('name'), ['size' => 50, 'maxlength' => 255]);
-        $mform->setType('name', PARAM_TEXT);
+        $mform->setType('name', PARAM_RAW_TRIMMED);
         $mform->addRule('name', null, 'required', null, 'client');
 
         $mform->addElement('text', 'code', get_string('orgcode', 'enrol_seatvoucher'), ['size' => 20, 'maxlength' => 50]);
-        $mform->setType('code', PARAM_TEXT);
+        $mform->setType('code', PARAM_RAW_TRIMMED);
         $mform->addRule('code', null, 'required', null, 'client');
         $mform->addHelpButton('code', 'orgcode', 'enrol_seatvoucher');
 
@@ -75,7 +75,7 @@ class org_form extends \moodleform {
         $mform->addHelpButton('allowed_domains', 'domains', 'enrol_seatvoucher');
 
         $mform->addElement('textarea', 'notes', get_string('notes', 'enrol_seatvoucher'), ['rows' => 3, 'cols' => 40]);
-        $mform->setType('notes', PARAM_TEXT);
+        $mform->setType('notes', PARAM_RAW_TRIMMED);
         $mform->addHelpButton('notes', 'notes', 'enrol_seatvoucher');
 
         $this->add_action_buttons();

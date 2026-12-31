@@ -116,3 +116,40 @@ Feature: Sell seats to client organisations
     Then I should see "Need a custom SIS/CRM integration"
     And "Request an integration on GitHub" "link" should exist
     And "Request a feature on GitHub" "link" should exist
+
+  Scenario: Names and notes keep the signs that people type
+    Given the following "enrol_seatvoucher > orgs" exist:
+      | name | code |
+      | Acme | ACME |
+    And the following "enrol_seatvoucher > pools" exist:
+      | name   | org  | course | total_seats |
+      | Safety | ACME | HAND   | 5           |
+    And I am on the "enrol_seatvoucher > Orgs" page logged in as "admin"
+    When I follow "Add organisation"
+    And I set the following fields to these values:
+      | Name       | Bio<Med AG & Sons    |
+      | Short code | BIOMED               |
+      | Notes      | Discount <10 %, p.a. |
+    And I press "Save changes"
+    Then I should see "Bio<Med AG & Sons" in the "h1" "css_element"
+    And I should see "Discount <10 %, p.a."
+    And I am on the "enrol_seatvoucher > Pools" page
+    And I follow "Add pool"
+    And the "Organisation" select box should contain "Bio<Med AG & Sons"
+
+    When I am on the "Safety" "enrol_seatvoucher > Pool" page
+    And I follow "Edit pool"
+    And I set the field "Name of the pool" to "Under <30 & over 60"
+    And I press "Save changes"
+    Then I should see "Under <30 & over 60" in the "h1" "css_element"
+    And I follow "Edit pool"
+    And the field "Name of the pool" matches value "Under <30 & over 60"
+    And I press "Cancel"
+    When I follow "Create codes"
+    And I set the following fields to these values:
+      | Name of the batch | Order <17> |
+      | Number of codes   | 2          |
+    And I press "Create codes"
+    Then I should see "Order <17>"
+    And I follow "Archive pool"
+    And I should see "Under <30 & over 60"

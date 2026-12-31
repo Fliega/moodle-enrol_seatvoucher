@@ -46,12 +46,14 @@ if ($id) {
 
 $orgs = [];
 foreach ($DB->get_records('enrol_seatvoucher_orgs', ['status' => orgs::ACTIVE], 'name, id') as $org) {
-    $orgs[$org->id] = orgs::name($org);
+    // The options of a list are printed as HTML.
+    $orgs[$org->id] = s(orgs::name($org));
 }
 if (!$pool && !$orgs) {
     redirect(new moodle_url('/enrol/seatvoucher/index.php'), get_string('noorgs', 'enrol_seatvoucher'));
 }
-$form = new pool_form($PAGE->url, ['pool' => $pool, 'orgs' => $orgs]);
+// As a string the address keeps its parameters, so that people get back here if they have to log in again.
+$form = new pool_form($PAGE->url->out(false), ['pool' => $pool, 'orgs' => $orgs]);
 $form->set_data($pool ?: ['id' => 0, 'orgid' => isset($orgs[$orgid]) ? $orgid : '']);
 if ($form->is_cancelled()) {
     redirect($id

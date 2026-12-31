@@ -30,6 +30,8 @@ use enrol_seatvoucher\local\access;
 use enrol_seatvoucher\local\codes;
 use enrol_seatvoucher\local\invites;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\output\pool_view::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\output\page::class)]
 /**
  * Tests for the pages of a pool.
  *

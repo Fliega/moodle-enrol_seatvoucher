@@ -123,7 +123,7 @@ class codes {
           LEFT JOIN (SELECT batchid, SUM(CASE WHEN status = ? THEN times_used ELSE max_uses END) AS uses
                        FROM {enrol_seatvoucher_codes}
                    GROUP BY batchid) gone ON gone.batchid = b.id
-              WHERE b.poolid = ? AND b.status = ? AND (b.expires_at = 0 OR b.expires_at > ?)',
+              WHERE b.poolid = ? AND b.status = ? AND b.max_uses > 0 AND (b.expires_at = 0 OR b.expires_at > ?)',
             [self::ACTIVE, $poolid, self::ACTIVE, time()]
         );
     }

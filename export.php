@@ -42,17 +42,16 @@ $PAGE->set_url(new moodle_url('/enrol/seatvoucher/export.php', ['type' => $type,
 require_login(null, false);
 
 if ($poolid) {
-    $pool = pools::get($poolid);
-    $access = access::require($pool, $portal);
+    [$pool, $access] = access::open($poolid, $portal);
     $pools = [$pool];
-    $name = $pool->name;
+    $name = pools::name($pool);
 } else {
     // All pools of an organisation. Only the portal offers this, and only for the learners.
     if (!$portal || $type !== 'learners' || !access::client($orgid)) {
         throw new required_capability_exception(context_system::instance(), 'enrol/seatvoucher:clientportal', 'nopermissions', '');
     }
     $pools = report::org_pools($orgid);
-    $name = orgs::get($orgid)->name;
+    $name = orgs::name(orgs::get($orgid));
 }
 
 $columns = [
@@ -72,7 +71,7 @@ core_php_time_limit::raise();
 core\session\manager::write_close();
 // Spreadsheet programs need the mark at the beginning for letters such as "ü". Other programs import the codes.
 $csv = new csv_export_writer('comma', '"', 'application/download', $type !== 'codes');
-$csv->set_filename(clean_filename($type . '-' . format_string($name, true, ['escape' => false])));
+$csv->set_filename(clean_filename($type . '-' . $name));
 $csv->add_data(array_map(fn($column) => get_string('column_' . $column, 'enrol_seatvoucher'), $columns));
 $last = 0;
 $portion = 1000;

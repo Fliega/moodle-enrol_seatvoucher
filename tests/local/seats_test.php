@@ -30,6 +30,8 @@ use enrol_seatvoucher\event\pool_exhausted;
 use enrol_seatvoucher\event\seat_claimed;
 use enrol_seatvoucher\event\seat_reclaimed;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\local\seats::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\local\ledger::class)]
 /**
  * Tests for claiming and releasing seats.
  *
@@ -295,5 +297,80 @@ final class seats_test extends \advanced_testcase {
 
         delete_course($courses[0], false);
         $this->assertCount(1, pools::courses((int)$pool->id));
+    }
+
+    /**
+     * A cohort that was deleted in the meantime does not stop the release of a seat.
+     */
+    public function test_release_after_cohort_was_deleted(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->preventResetByRollback();
+        $cohort = $this->getDataGenerator()->create_cohort();
+        $pool = $this->gen()->create_pool(['cohortid' => $cohort->id]);
+        $user = $this->getDataGenerator()->create_user();
+        $this->gen()->create_seat(['poolid' => $pool->id, 'userid' => $user->id]);
+        cohort_delete_cohort($cohort);
+        $this->assertNull(pools::get((int)$pool->id)->cohortid);
+        $events = $this->redirectEvents();
+        $this->assertTrue(seats::release((int)$pool->id, (int)$user->id, seats::REVOKED));
+        $this->assertCount(1, array_filter($events->get_events(), fn($event) => $event instanceof seat_reclaimed));
+        $this->assertNull($DB->get_field('enrol_seatvoucher_seats', 'cohortid', ['poolid' => $pool->id]));
+    }
+
+    /**
+     * Suspended and deleted accounts and the guest get no seat, also not from the staff, and cost nothing.
+     */
+    public function test_accounts_without_a_seat(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $pool = $this->gen()->create_pool();
+        $suspended = $this->getDataGenerator()->create_user(['suspended' => 1]);
+        $deleted = $this->getDataGenerator()->create_user();
+        delete_user($deleted);
+        foreach ([$suspended, $deleted, guest_user()] as $user) {
+            try {
+                $this->gen()->create_seat(['poolid' => $pool->id, 'userid' => $user->id]);
+                $this->fail('There should be no seat');
+            } catch (\moodle_exception $e) {
+                $this->assertNotEmpty($e->getMessage());
+            }
+        }
+        $this->assertEquals(0, pools::get((int)$pool->id)->used_seats);
+        $this->assertFalse($DB->record_exists('enrol_seatvoucher_seats', ['poolid' => $pool->id]));
+    }
+
+    /**
+     * Somebody is suspended after the claim: the seat stays in use until staff or the client take it back, without a message.
+     */
+    public function test_suspended_after_the_claim(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->preventResetByRollback();
+        $pool = $this->gen()->create_pool(['total_seats' => 1]);
+        $user = $this->getDataGenerator()->create_user();
+        $this->gen()->create_seat(['poolid' => $pool->id, 'userid' => $user->id]);
+        $DB->set_field('user', 'suspended', 1, ['id' => $user->id]);
+        $next = (int)$this->getDataGenerator()->create_user()->id;
+        $this->assert_refused('full', fn() => seats::claim((int)$pool->id, $next, 'manual'));
+        $sink = $this->redirectMessages();
+        $this->assertTrue(seats::release((int)$pool->id, (int)$user->id, seats::REVOKED));
+        $this->assertCount(0, $sink->get_messages());
+        seats::claim((int)$pool->id, $next, 'manual');
+        $this->assertSame([(int)$pool->id], seats::active_pools($next));
+    }
+
+    /**
+     * A deleted group is forgotten. New learners get their seat without it.
+     */
+    public function test_claim_after_group_was_deleted(): void {
+        $this->resetAfterTest();
+        $course = $this->getDataGenerator()->create_course();
+        $pool = $this->gen()->create_pool(['courses' => [$course], 'groupname' => 'Ward 3']);
+        groups_delete_group(groups_get_group_by_name($course->id, 'Ward 3'));
+        $user = $this->getDataGenerator()->create_user();
+        $this->gen()->create_seat(['poolid' => $pool->id, 'userid' => $user->id]);
+        $this->assertTrue(is_enrolled(\context_course::instance($course->id), $user));
+        $this->assertSame([], groups_get_all_groups($course->id, $user->id));
     }
 }

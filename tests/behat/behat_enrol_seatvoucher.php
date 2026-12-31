@@ -34,6 +34,9 @@ use enrol_seatvoucher\local\invites;
  * Pages and steps of the plugin.
  */
 class behat_enrol_seatvoucher extends behat_base {
+    /** @var moodle_url|null the last invitation link */
+    private ?moodle_url $link = null;
+
     /**
      * Pages without a name in front, for 'I am on the "enrol_seatvoucher > Redeem" page'.
      *
@@ -92,6 +95,37 @@ class behat_enrol_seatvoucher extends behat_base {
     public function i_open_a_seat_invitation_link(string $pool): void {
         global $DB;
         $id = (int)$DB->get_field('enrol_seatvoucher_pools', 'id', ['name' => $pool], MUST_EXIST);
-        $this->execute('behat_general::i_visit', [invites::create_link($id, 1)]);
+        $this->link = invites::create_link($id, 1);
+        $this->execute('behat_general::i_visit', [$this->link]);
+    }
+
+    /**
+     * Opens the last invitation link once more, as people do who look for their courses in an old email.
+     *
+     * @When I open the same seat invitation link again
+     */
+    public function i_open_the_same_link_again(): void {
+        $this->execute('behat_general::i_visit', [$this->link]);
+    }
+
+    /**
+     * Ends the session of a person while a page is open in the browser.
+     *
+     * @Given the session of :username has ended beside the voucher page
+     * @param string $username the person
+     */
+    public function the_session_has_ended(string $username): void {
+        \core\session\manager::destroy_user_sessions($this->get_user_id_by_identifier($username));
+    }
+
+    /**
+     * Presses the button of the voucher page twice before the browser has left it.
+     *
+     * @When I redeem the voucher code with an impatient double click
+     */
+    public function i_redeem_with_a_double_click(): void {
+        $this->execute_script("const button = document.querySelector('form[action*=\"claim.php\"] [type=\"submit\"]');
+            button.click();
+            button.click();");
     }
 }

@@ -150,6 +150,23 @@ class access {
     }
 
     /**
+     * Finds a pool and the rights in it. Stops the page without access.
+     *
+     * An unknown pool and a pool of another client get the same answer, so nobody can count the pools of the site.
+     *
+     * @param int $poolid the pool
+     * @param bool $portal true in the client portal
+     * @return array the pool and the rights
+     */
+    public static function open(int $poolid, bool $portal): array {
+        $pool = pools::find($poolid);
+        if (!$pool) {
+            self::refuse($portal);
+        }
+        return [$pool, self::require($pool, $portal)];
+    }
+
+    /**
      * Rights in a pool, by the way the page was opened. Stops the page without access.
      *
      * @param \stdClass $pool the pool
@@ -160,14 +177,24 @@ class access {
         $access = $portal ? self::client((int)$pool->orgid) : self::admin($pool);
         // An archived pool is closed for the client, also by its old address.
         if (!$access || ($portal && (int)$pool->status !== pools::ACTIVE)) {
-            throw new \required_capability_exception(
-                \context_system::instance(),
-                $portal ? 'enrol/seatvoucher:clientportal' : 'enrol/seatvoucher:managepools',
-                'nopermissions',
-                ''
-            );
+            self::refuse($portal);
         }
         return $access;
+    }
+
+    /**
+     * Stops the page.
+     *
+     * @param bool $portal true in the client portal
+     * @throws \required_capability_exception always
+     */
+    private static function refuse(bool $portal): never {
+        throw new \required_capability_exception(
+            \context_system::instance(),
+            $portal ? 'enrol/seatvoucher:clientportal' : 'enrol/seatvoucher:managepools',
+            'nopermissions',
+            ''
+        );
     }
 
     /**

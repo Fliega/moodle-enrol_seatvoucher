@@ -53,7 +53,9 @@ address* is off.
 
 A *Shared link* can be used by several people. It is shown once. Copy it before you leave the page.
 
-An organisation can send 1,000 invitations within 24 hours.
+Addresses with an open invitation or a seat in the pool are left out, so you can paste a longer list again.
+
+An organisation can send 1,000 invitations within 24 hours. A shared link counts as one.
 
 ## Client portal
 

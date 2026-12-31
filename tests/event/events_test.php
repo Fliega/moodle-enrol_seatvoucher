@@ -32,6 +32,21 @@ use enrol_seatvoucher\local\managers;
 use enrol_seatvoucher\local\orgs;
 use enrol_seatvoucher\local\pools;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\event\base::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\event\code_revoked::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\event\codes_created::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\event\invitation_created::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\event\manager_added::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\event\manager_removed::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\event\organisation_created::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\event\organisation_deleted::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\event\organisation_updated::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\event\pool_created::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\event\pool_deleted::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\event\pool_exhausted::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\event\pool_updated::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\event\seat_claimed::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\event\seat_reclaimed::class)]
 /**
  * Tests for the events.
  *

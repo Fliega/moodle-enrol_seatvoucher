@@ -40,7 +40,8 @@ page::start(
 require_login(null, false);
 require_capability('enrol/seatvoucher:manageorgs', context_system::instance());
 
-$form = new org_form($PAGE->url);
+// As a string the address keeps its parameters, so that people get back here if they have to log in again.
+$form = new org_form($PAGE->url->out(false));
 $form->set_data($id ? orgs::get($id) : ['id' => 0]);
 if ($form->is_cancelled()) {
     redirect($id

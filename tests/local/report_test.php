@@ -26,6 +26,7 @@
 
 namespace enrol_seatvoucher\local;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\local\report::class)]
 /**
  * Tests for lists and downloads.
  *
@@ -122,5 +123,27 @@ final class report_test extends \advanced_testcase {
         delete_user($user);
         $this->assertSame('Deleted account', report::names([(int)$user->id])[$user->id]);
         $this->assertSame([], report::names([0]));
+    }
+
+    /**
+     * Names in the CSV file are what people typed, and none of them is calculated by a spreadsheet program.
+     */
+    public function test_csv_file(): void {
+        global $CFG, $DB;
+        require_once($CFG->libdir . '/csvlib.class.php');
+        $this->resetAfterTest();
+        $course = $this->getDataGenerator()->create_course(['fullname' => 'Lifting & carrying']);
+        $pool = $this->gen()->create_pool(['courses' => [$course], 'name' => 'Under <30 & over 60']);
+        $user = $this->getDataGenerator()->create_user(['lastname' => 'Müller']);
+        $DB->set_field('user', 'firstname', '=SUM(1,2)<b>', ['id' => $user->id]);
+        $this->gen()->create_seat(['poolid' => $pool->id, 'userid' => $user->id]);
+        $csv = new \csv_export_writer();
+        foreach (report::learner_rows([$pool]) as $row) {
+            $csv->add_data($row);
+        }
+        $cells = str_getcsv(trim($csv->print_csv_data(true)), ',', '"', '\\');
+        $this->assertSame('Under <30 & over 60', $cells[0]);
+        $this->assertSame("'=SUM(1,2)<b> Müller", $cells[1]);
+        $this->assertSame('Lifting & carrying', $cells[3]);
     }
 }

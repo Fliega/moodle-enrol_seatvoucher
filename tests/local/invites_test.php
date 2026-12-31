@@ -26,6 +26,9 @@
 
 namespace enrol_seatvoucher\local;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\local\invites::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\local\notifier::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\task\send_invites_task::class)]
 /**
  * Tests for invitations.
  *
@@ -102,7 +105,7 @@ final class invites_test extends \advanced_testcase {
         $invite = invites::find($token, $ann);
         $seat = seats::claim((int)$pool->id, (int)$ann->id, 'invite', (int)$invite->id);
         $this->assertEquals($invite->id, $seat->inviteid);
-        $this->assertSame('usedinvite', $this->reason(fn() => invites::find($token, $ann)));
+        $this->assertSame('already', $this->reason(fn() => invites::find($token, $ann)));
     }
 
     /**
@@ -185,5 +188,100 @@ final class invites_test extends \advanced_testcase {
         $this->assertSame(1, notifier::send_expiry_notices());
         set_config('noticedays', '', 'enrol_seatvoucher');
         $this->assertSame(0, notifier::send_expiry_notices());
+    }
+
+    /**
+     * Somebody adds one name to a list and sends all of it again: only people without an invitation or a seat are invited.
+     */
+    public function test_same_list_again(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $pool = $this->gen()->create_pool(['total_seats' => 5]);
+        $seated = $this->getDataGenerator()->create_user(['email' => 'Ben@Mary.example']);
+        $this->gen()->create_seat(['poolid' => $pool->id, 'userid' => $seated->id]);
+        invites::create_emails((int)$pool->id, ['ann@mary.example']);
+        $list = ['ann@mary.example', 'ben@mary.example', 'cleo@mary.example'];
+        $this->assertSame(['cleo@mary.example'], invites::missing((int)$pool->id, $list));
+        $this->assertSame(1, invites::create_emails((int)$pool->id, $list));
+        $this->assertSame(2, $DB->count_records('enrol_seatvoucher_invites'));
+        // The seat in one pool is no reason to leave the person out in another.
+        $other = $this->gen()->create_pool();
+        $this->assertSame(3, invites::create_emails((int)$other->id, $list));
+        // Whoever lost the seat can be invited again.
+        seats::release((int)$pool->id, (int)$seated->id, seats::REVOKED);
+        $this->assertSame(['ben@mary.example'], invites::missing((int)$pool->id, $list));
+    }
+
+    /**
+     * A link for 1,500 people is one invitation. The daily limit is there against bulk mail.
+     */
+    public function test_link_for_many(): void {
+        $this->resetAfterTest();
+        $pool = $this->gen()->create_pool(['total_seats' => 3000]);
+        $this->assertNull(invites::check_number($pool, 1500, true));
+        $this->assertStringContainsString('24 hours', (string)invites::check_number($pool, 1500));
+        $this->assertNotNull(invites::check_number($pool, 3001, true));
+    }
+
+    /**
+     * Invitations that were waiting when a pool was archived leave after it was opened again.
+     */
+    public function test_reopened_pool(): void {
+        $this->resetAfterTest();
+        $this->preventResetByRollback();
+        $pool = $this->gen()->create_pool();
+        invites::create_emails((int)$pool->id, ['ann@mary.example']);
+        pools::set_archived((int)$pool->id, true);
+        $sink = $this->redirectEmails();
+        $this->runAdhocTasks(\enrol_seatvoucher\task\send_invites_task::class);
+        $this->assertCount(0, $sink->get_messages());
+        pools::set_archived((int)$pool->id, false);
+        $this->runAdhocTasks(\enrol_seatvoucher\task\send_invites_task::class);
+        $this->assertCount(1, $sink->get_messages());
+    }
+
+    /**
+     * The link of an email is opened again: its owner hears that the seat is there, anybody else that the link is used.
+     */
+    public function test_link_opened_again(): void {
+        $this->resetAfterTest();
+        $pool = $this->gen()->create_pool();
+        $token = invites::create_link((int)$pool->id, 1)->get_param('token');
+        [$ann, $ben] = [$this->getDataGenerator()->create_user(), $this->getDataGenerator()->create_user()];
+        seats::claim((int)$pool->id, (int)$ann->id, 'invite', (int)invites::find($token, $ann)->id);
+        $this->assertSame('already', $this->reason(fn() => invites::find($token, $ann)));
+        $this->assertSame('usedinvite', $this->reason(fn() => invites::find($token, $ben)));
+        seats::release((int)$pool->id, (int)$ann->id, seats::REVOKED);
+        $this->assertSame('usedinvite', $this->reason(fn() => invites::find($token, $ann)));
+    }
+
+    /**
+     * The address of a deleted account goes too, also where an earlier version has left it.
+     */
+    public function test_address_of_deleted_account(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $this->preventResetByRollback();
+        $pool = $this->gen()->create_pool();
+        $invited = function (string $email) use ($pool, $DB): \stdClass {
+            $user = $this->getDataGenerator()->create_user(['email' => $email]);
+            invites::create_emails((int)$pool->id, [\core_text::strtolower($email)]);
+            $id = (int)$DB->get_field('enrol_seatvoucher_invites', 'MAX(id)', []);
+            $DB->set_field('enrol_seatvoucher_invites', 'status', invites::ACTIVE, ['id' => $id]);
+            seats::claim((int)$pool->id, (int)$user->id, 'invite', $id);
+            return $user;
+        };
+        [$ann, $ben, $cleo] = array_map($invited, ['Ann@mary.example', 'ben@mary.example', 'cleo@mary.example']);
+        delete_user($ann);
+        $left = fn() => $DB->get_fieldset_select('enrol_seatvoucher_invites', 'email', '1 = 1 ORDER BY email');
+        $this->assertSame(['ben@mary.example', 'cleo@mary.example'], $left());
+        // As if the account had been deleted before the plugin looked after this.
+        $DB->update_record('user', (object)['id' => $ben->id, 'deleted' => 1, 'email' => md5('ben')]);
+        invites::delete_old();
+        $this->assertSame(['cleo@mary.example'], $left());
+        // Two accounts with one address: the second one still needs it.
+        $this->getDataGenerator()->create_user(['email' => 'cleo@mary.example']);
+        delete_user($cleo);
+        $this->assertSame(['cleo@mary.example'], $left());
     }
 }

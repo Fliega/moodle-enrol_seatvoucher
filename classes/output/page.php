@@ -58,8 +58,9 @@ class page {
         $wide = in_array($file, ['index.php', 'orgs.php', 'org.php', 'pool.php', 'portal.php']);
         $PAGE->set_pagelayout($wide ? 'report' : 'standard');
         $PAGE->set_secondary_navigation(false);
-        $PAGE->set_title($title);
-        $PAGE->set_heading($title, false);
+        // Both expect HTML, and names of organisations and pools are plain text.
+        $PAGE->set_title(s($title));
+        $PAGE->set_heading(s($title), false);
         $PAGE->add_body_class('enrol_seatvoucher');
         $root = $portal ? ['clientportal', 'portal.php'] : ['seatpools', 'index.php'];
         if ($file !== 'claim.php' && $file !== 'join.php') {
