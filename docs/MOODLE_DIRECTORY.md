@@ -10,7 +10,7 @@ Moodle enrolment plugin for training providers: give a client a number of seats,
 
 ## Description
 
-`Enrolment method` `enrol/seatvoucher`
+`Enrolment method [enrol/seatvoucher]`
 
 A hospital books 25 places in your course and has no names yet. SeatVoucher is an enrolment method for training providers: you give a client a number of seats, and their people enrol themselves. It needs no other plugin.
 
