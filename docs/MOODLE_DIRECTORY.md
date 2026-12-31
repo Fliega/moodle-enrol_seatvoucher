@@ -6,62 +6,59 @@ SeatVoucher: seat licences, vouchers and client portal
 
 ## Short summary
 
-Moodle enrolment plugin for B2B training: sell seats to organisations, enrol by voucher code, email domain or invitation link, and give each client a portal. Unused seats come back. For Moodle 4.5 to 5.3.
+Moodle enrolment plugin for training providers: give a client a number of seats, enrol by voucher code, email domain or invitation, and let the client see progress in a portal. Unused seats come back. Moodle 4.5 to 5.3.
 
 ## Description
 
-SeatVoucher is an enrolment method for Moodle sites that train the staff of other organisations. You create a client, give it a pool of seats for one or more courses, and hand over voucher codes. The training manager of the client sees who has started, invites colleagues and downloads the completion report, without any access to your site administration.
+"Dear course team, we would like to book 25 places in your hygiene course for our nurses. I do not have all the names yet. Could you also tell me every month who has started?"
 
-It works with standard Moodle and needs no other plugin and no outside service.
+If you get emails like this one, SeatVoucher is for you. It is an enrolment method for Moodle sites that train the staff of other organisations. You give the client a number of seats. Their people enrol themselves, and somebody at the client looks after the rest in a small portal.
 
-### Typical uses
+**What you do with this email**
 
-- A training provider sells 80 places in a compliance course to a hospital.
-- A continuing education centre gives each partner company its own codes and report.
-- An association offers a course bundle to its member organisations until the end of the year.
+Add the hospital as an organisation with the short code MARY. Add a pool of 25 seats and choose the hygiene course, or several courses that belong together. Then create 25 codes and send the hospital the file. A code looks like MARY-7KQ2-XW9P. A nurse types it in, or opens the link beside it, and is enrolled.
 
-### Three ways to enrol
+After a week, 18 seats are taken. Two of these nurses never open the course. You set 14 days for this, so their seats are taken back in the night and nine are free again. A list called Movements shows who got a seat, who lost it and when.
 
-- Voucher codes: batches of up to 20,000 codes with prefix, end date and number of uses, as CSV download. Learners enter a code or open it as a link.
-- Email domain: everybody with an address of the client gets a seat at login. Subdomains are supported, public mail providers are refused.
-- Invitations: a personal link by email, or one link for a team.
+**And the monthly question?**
 
-### Seat pools
+You do not have to answer it any more. Make the person who wrote the email a training manager. They find Client portal in the main menu and see their seats, who has started and who has finished, and can download the list. If you allow it, they also create codes, invite colleagues and take back the seat of somebody who has left. They see no other client and nothing of your administration. They need an account on your site for this.
 
-- A pool covers one course or a bundle, with a role, a group in each course and a cohort.
-- Seats that nobody uses within the days you set are free again for others.
-- Every movement is listed in a ledger with the balance after it.
-- The last seat is given only once, also when many people click at the same moment.
-- Managers get a message when a pool is full or about to end.
+**Without codes**
 
-### Client portal
+Everybody with an address such as @hospital.example can get a seat at the next login. Or you send invitations by email, or one link for a whole team.
 
-- Seats in total, in use and free, and the progress of the learners.
-- Create and revoke codes, invite by email, and take back seats, if you allow it.
-- Enrolment and completion report as CSV.
-- Clients see only their own organisation.
+Be careful with the first way: it is only as safe as the addresses. Keep the email change confirmation of Moodle switched on, or lock the email field. If neither is the case, the plugin gives no seats by address, because anybody could enter one.
 
-### For administrators and developers
+**What if two people take the last seat?**
 
-- Twelve web service functions and events for a connection to a CRM, shop or student information system.
-- Rights can be given for a single course category.
-- Large batches, emails and enrolments run in the background. Cron has to run.
-- Tested on PostgreSQL, MariaDB and MySQL.
+One of them gets it. I let 240 people send 480 requests for 200 seats at the same moment, and exactly 200 were enrolled. This was on one web server; I have not tried it on a site with several. Safari and a real mail provider are not tried either.
 
-### Privacy
+**Does it sell the seats?**
 
-The plugin stores who holds a seat, when it was claimed and by which way, invited email addresses, and the movements of seats. Training managers of a client see the name, email address and progress of their own learners; learners read this before they claim a seat. Unused invitations are deleted 30 days after their end. The Privacy API covers export and deletion. Nothing is sent to outside services. The support tab has links to GitHub, which open only on a click.
+No. It counts them and takes no payment. If you have a shop or a CRM, it can create pools and codes through web services, which are off until you enable them.
 
-### Limits
+**Some rules it follows**
 
-The plugin takes no payments. Seats are not part of course backups, because they belong to a client and not to a course.
+A person can hold one seat in each pool. When a seat is taken back, the enrolment ends, and Moodle treats the grades as after any other unenrolment. A pool that has been used can be archived but not deleted. Seats are not part of a course backup, because they belong to the client and not to the course.
 
-### First steps
+**From the ZIP to the first client**
 
-1. Install the plugin and enable it under Manage enrol plugins.
-2. Open Seat pools and add a client organisation.
-3. Add a pool with seats and courses.
-4. Create codes, or appoint a training manager who does it.
+After the installation, enable Vouchers and seat licences under Site administration > Plugins > Enrolments > Manage enrol plugins. Then open Seat pools in the same section. Cron has to run, for invitations, large batches of codes and seats that come back. Nothing else has to be installed.
+
+**Who sees the learners**
+
+The training manager of a client sees the names, email addresses and progress of people with a seat of this client. Learners who use a code or an invitation read this first. The plugin also stores invited addresses and every movement of a seat. Invitations nobody used are deleted 30 days after they end. Export and deletion work through the Privacy API, and no data goes to outside services. The pages show a line with a link to the project on GitHub, which you can switch off in the settings.
+
+## Pictures
+
+The first picture is the header drawing of the README as a still PNG. The others are screenshots of a running Moodle, in this order:
+
+1. SeatVoucher: St. Mary Hospital has 25 seats, 18 are taken. The voucher MARY-7KQ2-XW9P takes one more. A list on the side writes down each seat that is taken or comes back.
+2. A pool of 400 seats for an organisation: 300 in use, 100 free, 199 people have started. Below, the learners with status and a link to take a seat back.
+3. The voucher codes of the same pool in batches, with number of uses, status, and links to download or revoke them.
+4. The client portal: a contact person of the organisation sees the own seat pools, how many seats are used and who has started.
+5. The page where a learner redeems a voucher code, with a note about who can see the name and the progress.
 
 ## Tags
 
