@@ -57,21 +57,21 @@ be archived but not deleted, so that the ledger stays complete.
 ## Quality
 
 <details>
-<summary>77 unit tests on three databases, and a rush on the last seats. Not tried on Safari, with a real mail provider or on several web servers.</summary>
+<summary>110 unit tests on two databases, and a rush on the last seats. Not tried on Safari, with a real mail provider or on several web servers.</summary>
 
 <br>
 
-| What | How much (version 1.0.0) |
+| What | How much (version 1.0.1; the rows marked * were measured with 1.0.0) |
 |---|---|
-| Unit tests | 77 tests with 695 checks, on Moodle 4.5 and 5.3, each on PostgreSQL 17, MariaDB 11.8 and MySQL 8.4 |
-| Browser tests | 12 scenarios with 217 steps in Chrome on Moodle 4.5 and 5.3 and in Firefox on 5.3, with accessibility checks (axe) |
-| Seats at the same moment | 480 requests of 240 people from 24 processes for 200 seats: exactly 200 seats, enrolments and ledger entries |
-| Limited code at the same moment | 240 requests of 120 people for a code with 50 uses: exactly 50 seats |
-| Realistic data | 6 clients, 12 pools, 300 learners in one pool, a batch of 5,000 codes, 60 invitations; an invitation accepted from its email, caught by a test mail server |
-| Access | 27 addresses opened as visitor, guest, learner, two training managers and administrator |
-| Appearance | Pages looked at from 390 to 1920 pixels wide, contrast measured in dark mode |
+| Unit tests | 110 tests with 811 checks, on Moodle 4.5 and 5.3, each on PostgreSQL 17 and MariaDB 11.4 |
+| Browser tests | 20 scenarios with 358 steps in Chrome on Moodle 4.5 and 5.3, with accessibility checks (axe) |
+| Seats at the same moment * | 480 requests of 240 people from 24 processes for 200 seats: exactly 200 seats, enrolments and ledger entries |
+| Limited code at the same moment * | 240 requests of 120 people for a code with 50 uses: exactly 50 seats |
+| Realistic data * | 6 clients, 12 pools, 300 learners in one pool, a batch of 5,000 codes, 60 invitations; an invitation accepted from its email, caught by a test mail server |
+| Access * | 27 addresses opened as visitor, guest, learner, two training managers and administrator |
+| Appearance * | Pages looked at from 390 to 1920 pixels wide, contrast measured in dark mode |
 
-Not tested: Safari, screen readers with real users, sending through a real mail provider, and sites with several web servers. The
+Version 1.0.0 was also tried in Firefox and on MySQL 8.4; the booking of seats is the same since then. Not tested: Safari, screen readers with real users, sending through a real mail provider, and sites with several web servers. The
 [test plan](docs/TEST_PLAN.md) shows how to repeat the tests on your own site.
 
 </details>

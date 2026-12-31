@@ -37,7 +37,7 @@ use enrol_seatvoucher\output\pool_view;
 $id = optional_param('pool', 0, PARAM_INT);
 $tab = optional_param('tab', 'seats', PARAM_ALPHA);
 $listpage = optional_param('page', 0, PARAM_INT);
-$search = optional_param('search', '', PARAM_NOTAGS);
+$search = optional_param('search', '', PARAM_RAW_TRIMMED);
 $batch = optional_param('batch', 0, PARAM_INT);
 
 $PAGE->set_context(context_system::instance());
@@ -45,12 +45,7 @@ require_login(null, false);
 $title = get_string('clientportal', 'enrol_seatvoucher');
 
 if ($id) {
-    $pool = pools::find($id);
-    // An unknown pool and a pool of another client get the same answer, so nobody can count the pools of the site.
-    if (!$pool) {
-        throw new required_capability_exception(context_system::instance(), 'enrol/seatvoucher:clientportal', 'nopermissions', '');
-    }
-    $access = access::require($pool, true);
+    [$pool, $access] = access::open($id, true);
     page::start('portal.php', ['pool' => $id, 'tab' => $tab], pools::name($pool), [], true);
     $PAGE->navbar->add(s(pools::name($pool)));
     $view = new pool_view($pool, $access, $tab, $listpage, trim($search), $batch);

@@ -55,7 +55,8 @@ if ($id) {
         'revoke' => $row->can_revoke_seats,
     ];
 }
-$form = new manager_form($PAGE->url, ['userid' => $userid]);
+// As a string the address keeps its parameters, so that people get back here if they have to log in again.
+$form = new manager_form($PAGE->url->out(false), ['userid' => $userid]);
 $form->set_data($defaults);
 if ($form->is_cancelled()) {
     redirect($back);

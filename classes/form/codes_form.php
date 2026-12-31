@@ -48,7 +48,7 @@ class codes_form extends \moodleform {
         }
 
         $mform->addElement('text', 'name', get_string('batchname', 'enrol_seatvoucher'), ['size' => 40, 'maxlength' => 255]);
-        $mform->setType('name', PARAM_TEXT);
+        $mform->setType('name', PARAM_RAW_TRIMMED);
         $mform->addHelpButton('name', 'batchname', 'enrol_seatvoucher');
 
         $mform->addElement('text', 'quantity', get_string('quantity', 'enrol_seatvoucher'), ['size' => 8, 'maxlength' => 5]);
@@ -61,7 +61,7 @@ class codes_form extends \moodleform {
         $mform->addHelpButton('max_uses', $this->_customdata['portal'] ? 'maxusesclient' : 'maxuses', 'enrol_seatvoucher');
 
         $mform->addElement('text', 'prefix', get_string('prefix', 'enrol_seatvoucher'), ['size' => 20, 'maxlength' => 20]);
-        $mform->setType('prefix', PARAM_TEXT);
+        $mform->setType('prefix', PARAM_RAW_TRIMMED);
         $mform->addHelpButton('prefix', 'prefix', 'enrol_seatvoucher');
 
         $mform->addElement('date_selector', 'expires_at', get_string('expires', 'enrol_seatvoucher'), ['optional' => true]);

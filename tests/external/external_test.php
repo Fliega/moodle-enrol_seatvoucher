@@ -30,6 +30,18 @@ use core_external\external_api;
 use enrol_seatvoucher\local\pools;
 use enrol_seatvoucher\local\refusal;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\external\assign_seat::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\external\claim_code::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\external\create_codes::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\external\create_organisation::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\external\create_pool::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\external\get_ledger::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\external\get_organisations::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\external\get_pools::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\external\get_seats::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\external\release_seat::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\external\revoke_code::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\external\update_pool_seats::class)]
 /**
  * Tests for the web services.
  *
@@ -135,6 +147,7 @@ final class external_test extends \advanced_testcase {
      * @param string $name short name of the service
      * @param callable $args makes the parameters
      */
+    #[\PHPUnit\Framework\Attributes\DataProvider('protected_provider')]
     public function test_no_access(string $name, callable $args): void {
         $this->resetAfterTest();
         $course = $this->getDataGenerator()->create_course();
@@ -169,5 +182,58 @@ final class external_test extends \advanced_testcase {
         $this->assertSame($messages[0], $messages[1]);
         $this->expectException(refusal::class);
         $this->call('claim_code', 'NOT-A-CODE');
+    }
+
+    /**
+     * Names keep signs such as "<", and a wrong short code is refused, not cut.
+     */
+    public function test_names_with_signs(): void {
+        $this->resetAfterTest();
+        $this->gen()->enable();
+        $this->setAdminUser();
+        $course = $this->getDataGenerator()->create_course();
+        $org = $this->call('create_organisation', 'Bio<Med AG & Co', 'BIOMED');
+        $this->assertSame('Bio<Med AG & Co', $this->call('get_organisations')[0]['name']);
+        $pool = $this->call('create_pool', $org['id'], 'Under <30', 2, [(int)$course->id]);
+        $this->assertSame('Under <30', $this->call('get_pools')[0]['name']);
+        $this->call('create_codes', $pool['id'], 1, 1, '', 0, 'Order <17>');
+        $this->assertSame('Order <17>', current(\enrol_seatvoucher\local\report::batches($pool['id'], 0, 5)[1])->name);
+        $this->expectException(\moodle_exception::class);
+        $this->call('create_organisation', 'Other', 'BIO<MED');
+    }
+
+    /**
+     * Somebody with rights in one category works with the pools there and with no other.
+     */
+    public function test_category_manager(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $category = $this->getDataGenerator()->create_category();
+        $inside = $this->getDataGenerator()->create_course(['category' => $category->id]);
+        $own = $this->gen()->create_pool(['courses' => [$inside], 'name' => 'Own']);
+        $foreign = $this->gen()->create_pool(['name' => 'Foreign']);
+        $learner = (int)$this->getDataGenerator()->create_user()->id;
+        $manager = $this->getDataGenerator()->create_user();
+        role_assign(
+            $DB->get_field('role', 'id', ['shortname' => 'manager']),
+            $manager->id,
+            \context_coursecat::instance($category->id)
+        );
+        $this->setUser($manager);
+        $this->assertSame(['Own'], array_column($this->call('get_pools'), 'name'));
+        $this->call('assign_seat', (int)$own->id, $learner);
+        $this->assertSame(1, $this->call('get_seats', (int)$own->id)['total']);
+        $calls = [
+            ['assign_seat', $learner], ['release_seat', $learner], ['get_seats', null], ['get_ledger', null], ['create_codes', 1],
+            ['update_pool_seats', 9],
+        ];
+        foreach ($calls as [$name, $value]) {
+            try {
+                $this->call($name, (int)$foreign->id, ...($value === null ? [] : [$value]));
+                $this->fail("$name should be refused");
+            } catch (\required_capability_exception $e) {
+                $this->assertNotEmpty($e->getMessage());
+            }
+        }
     }
 }

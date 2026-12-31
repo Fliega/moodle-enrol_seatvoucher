@@ -83,3 +83,50 @@ Feature: Claim a seat
     And I log out
     When I am on the "HAND" "course" page logged in as "ben"
     Then I should see "Redeem voucher code"
+
+  Scenario: The login ends before the code is sent
+    Given the following "enrol_seatvoucher > codes" exist:
+      | pool   | code           |
+      | Safety | ACME-K7QH-9MXT |
+    And I am on the "enrol_seatvoucher > Redeem" page logged in as "ann"
+    And I set the field "Voucher code" to "acme-k7qh-9mxt"
+    And the session of "ann" has ended beside the voucher page
+    When I press "Redeem"
+    And I set the following fields to these values:
+      | Username | ann |
+      | Password | ann |
+    And I press "Log in"
+    Then the field "Voucher code" matches value "acme-k7qh-9mxt"
+    And I press "Redeem"
+    And I should see "You have a seat. These are your courses."
+
+  @javascript
+  Scenario: An impatient double click takes one seat and one use of the code
+    Given the following "enrol_seatvoucher > pools" exist:
+      | name    | org  | course | total_seats |
+      | Refresh | ACME | HAND   | 3           |
+    And the following "enrol_seatvoucher > codes" exist:
+      | pool    | code           | max_uses | name  |
+      | Refresh | ACME-2222-3333 | 2        | March |
+    And I am on the "enrol_seatvoucher > Redeem" page logged in as "ann"
+    And I set the field "Voucher code" to "ACME-2222-3333"
+    When I redeem the voucher code with an impatient double click
+    And I should see "seat"
+    And I am on the "HAND" "course" page
+    Then I should not see "Redeem voucher code"
+    And I am on the "Refresh" "enrol_seatvoucher > Pool" page logged in as "admin"
+    And I should see "1 of 3 seats in use"
+    And I follow "Codes"
+    And I follow "March"
+    And I should see "1 / 2" in the "ACME-2222-3333" "table_row"
+
+  Scenario: The link of an invitation is opened again later
+    Given I log in as "ann"
+    And I open a seat invitation link of the pool "Safety"
+    And I press "Accept and start"
+    When I open the same seat invitation link again
+    Then I should see "You already have a seat for these courses."
+    And I log out
+    And I log in as "ben"
+    And I open the same seat invitation link again
+    And I should see "This invitation has already been used."

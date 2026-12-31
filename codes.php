@@ -37,8 +37,7 @@ $portal = optional_param('portal', 0, PARAM_BOOL);
 
 $PAGE->set_context(context_system::instance());
 require_login(null, false);
-$pool = pools::get($id);
-$access = access::require($pool, (bool)$portal);
+[$pool, $access] = access::open($id, (bool)$portal);
 $params = ['tab' => 'codes'] + ($portal ? ['pool' => $id] : ['id' => $id]);
 $back = new moodle_url('/enrol/seatvoucher/' . ($portal ? 'portal.php' : 'pool.php'), $params);
 if (!$access->issue) {
@@ -53,7 +52,8 @@ page::start(
 );
 
 $free = max(0, $pool->total_seats - $pool->used_seats - codes::open($id));
-$form = new codes_form($PAGE->url, ['free' => $free, 'portal' => $portal]);
+// As a string the address keeps its parameters, so that people get back here if they have to log in again.
+$form = new codes_form($PAGE->url->out(false), ['free' => $free, 'portal' => $portal]);
 $form->set_data(['pool' => $id, 'portal' => $portal, 'prefix' => core_text::substr(orgs::get((int)$pool->orgid)->code, 0, 20)]);
 if ($form->is_cancelled()) {
     redirect($back);

@@ -28,6 +28,8 @@ namespace enrol_seatvoucher;
 
 use enrol_seatvoucher\local\pools;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher_plugin::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\hook_callbacks::class)]
 /**
  * Tests for the enrolment plugin class and the callbacks.
  *

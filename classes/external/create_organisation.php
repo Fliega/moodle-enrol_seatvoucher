@@ -42,8 +42,8 @@ class create_organisation extends external_api {
      */
     public static function execute_parameters(): external_function_parameters {
         return new external_function_parameters([
-            'name' => new external_value(PARAM_TEXT, 'name'),
-            'code' => new external_value(PARAM_TEXT, 'short code: letters, digits and hyphens'),
+            'name' => new external_value(PARAM_RAW_TRIMMED, 'name'),
+            'code' => new external_value(PARAM_RAW_TRIMMED, 'short code: letters, digits and hyphens'),
             'domains' => new external_value(PARAM_RAW, 'email domains, separated by spaces', VALUE_DEFAULT, ''),
             'contractstart' => new external_value(PARAM_INT, 'start of the contract, 0 for none', VALUE_DEFAULT, 0),
             'contractend' => new external_value(PARAM_INT, 'end of the contract, 0 for none', VALUE_DEFAULT, 0),

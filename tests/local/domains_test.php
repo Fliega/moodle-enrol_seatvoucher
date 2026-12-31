@@ -26,6 +26,8 @@
 
 namespace enrol_seatvoucher\local;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\local\domains::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\observer::class)]
 /**
  * Tests for seats by email domain.
  *

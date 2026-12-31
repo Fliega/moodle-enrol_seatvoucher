@@ -28,6 +28,7 @@ namespace enrol_seatvoucher\local;
 use enrol_seatvoucher\event\pool_created;
 use enrol_seatvoucher\event\pool_deleted;
 use enrol_seatvoucher\event\pool_updated;
+use enrol_seatvoucher\task\send_invites_task;
 use enrol_seatvoucher\task\sync_pool_task;
 
 /**
@@ -73,7 +74,7 @@ class pools {
      * @return string
      */
     public static function name(\stdClass $pool): string {
-        return format_string($pool->name, true, ['context' => \context_system::instance(), 'escape' => false]);
+        return names::plain($pool->name);
     }
 
     /**
@@ -85,7 +86,7 @@ class pools {
      */
     public static function validate(array $data, ?\stdClass $old = null): array {
         $errors = [];
-        if (trim($data['name'] ?? '') === '') {
+        if (trim(names::plain($data['name'] ?? '')) === '') {
             $errors['name'] = get_string('required');
         }
         $seats = (int)($data['total_seats'] ?? 0);
@@ -191,6 +192,10 @@ class pools {
             'status' => $archived ? self::ARCHIVED : self::ACTIVE,
             'timemodified' => time(),
         ]);
+        if (!$archived && $DB->record_exists('enrol_seatvoucher_invites', ['poolid' => $id, 'status' => invites::WAITING])) {
+            // Their task has found the pool closed and will not run again by itself.
+            send_invites_task::queue($id);
+        }
         pool_updated::from_ids($id)->trigger();
     }
 
@@ -255,6 +260,13 @@ class pools {
         $lock = self::lock($poolid);
         try {
             $row = $DB->get_record('enrol_seatvoucher_pool_courses', ['poolid' => $poolid, 'courseid' => $courseid]);
+            if ($row && (int)$row->status === 0) {
+                // It was removed a moment ago, and the task has not taken it away yet. Role and group stay as they were.
+                $DB->set_field('enrol_seatvoucher_pool_courses', 'status', 1, ['id' => $row->id]);
+                sync_pool_task::queue($poolid);
+                pool_updated::from_ids($poolid)->trigger();
+                return (int)$row->id;
+            }
             if ($row) {
                 throw new \moodle_exception('error_coursetwice', 'enrol_seatvoucher', '', format_string($course->fullname));
             }

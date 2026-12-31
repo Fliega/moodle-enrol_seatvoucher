@@ -33,7 +33,7 @@ use enrol_seatvoucher\output\pool_view;
 $id = required_param('id', PARAM_INT);
 $tab = optional_param('tab', 'seats', PARAM_ALPHA);
 $listpage = optional_param('page', 0, PARAM_INT);
-$search = optional_param('search', '', PARAM_NOTAGS);
+$search = optional_param('search', '', PARAM_RAW_TRIMMED);
 $batch = optional_param('batch', 0, PARAM_INT);
 
 $PAGE->set_context(context_system::instance());

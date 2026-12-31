@@ -53,7 +53,7 @@ class pool_form extends \moodleform {
         $mform->setType('id', PARAM_INT);
 
         if ($pool) {
-            $org = orgs::name(orgs::get((int)$pool->orgid), true);
+            $org = s(orgs::name(orgs::get((int)$pool->orgid)));
             $mform->addElement('static', 'orgname', get_string('organisation', 'enrol_seatvoucher'), $org);
         } else {
             $mform->addElement(
@@ -66,7 +66,7 @@ class pool_form extends \moodleform {
         }
 
         $mform->addElement('text', 'name', get_string('poolname', 'enrol_seatvoucher'), ['size' => 50, 'maxlength' => 255]);
-        $mform->setType('name', PARAM_TEXT);
+        $mform->setType('name', PARAM_RAW_TRIMMED);
         $mform->addRule('name', null, 'required', null, 'client');
         $mform->addHelpButton('name', 'poolname', 'enrol_seatvoucher');
 

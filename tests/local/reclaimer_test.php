@@ -26,6 +26,8 @@
 
 namespace enrol_seatvoucher\local;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\local\reclaimer::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\task\reclaim_inactive_seats_task::class)]
 /**
  * Tests for taking back unused seats.
  *
@@ -120,5 +122,23 @@ final class reclaimer_test extends \advanced_testcase {
         $this->assertSame(0, reclaimer::run());
         pools::save((object)['id' => $pool->id, 'reclaim_inactive_days' => 14]);
         $this->assertSame(1, reclaimer::run());
+    }
+
+    /**
+     * One night is enough for everybody, also after the cohort of the pool was deleted.
+     */
+    public function test_run_after_cohort_was_deleted(): void {
+        $this->resetAfterTest();
+        $this->preventResetByRollback();
+        $cohort = $this->getDataGenerator()->create_cohort();
+        $course = $this->getDataGenerator()->create_course(['startdate' => time() - 100 * DAYSECS]);
+        $pool = $this->gen()->create_pool([
+            'courses' => [$course], 'reclaim_inactive_days' => 14, 'cohortid' => $cohort->id,
+        ]);
+        $this->old_seat($pool, 20);
+        $this->old_seat($pool, 20);
+        cohort_delete_cohort($cohort);
+        $this->assertSame(2, reclaimer::run());
+        $this->assertEquals(0, pools::get((int)$pool->id)->used_seats);
     }
 }

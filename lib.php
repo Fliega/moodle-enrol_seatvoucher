@@ -27,6 +27,7 @@ use core_user\output\myprofile\category;
 use core_user\output\myprofile\node;
 use core_user\output\myprofile\tree;
 use enrol_seatvoucher\local\access;
+use enrol_seatvoucher\local\names;
 use enrol_seatvoucher\local\pools;
 
 /**
@@ -108,9 +109,7 @@ class enrol_seatvoucher_plugin extends enrol_plugin {
         if (empty($instance->name)) {
             return $name;
         }
-        return $name . ' (' . format_string($instance->name, true, [
-            'context' => context_course::instance($instance->courseid),
-        ]) . ')';
+        return $name . ' (' . s(names::plain($instance->name)) . ')';
     }
 
     /**

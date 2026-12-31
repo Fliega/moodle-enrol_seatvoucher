@@ -98,6 +98,14 @@ About 15 minutes, on a site with the test data.
   page of the organisation shows a warning.
 - [ ] **TP-29 After the seat was taken back (auto).** Take back the seat of TP-27 by hand. The next login does not give it again.
 
+- [ ] **TP-30 Link opened again (auto).** Accept an invitation, then open the link of the email again. You read that you already
+  have a seat. With another account the link is refused as used.
+- [ ] **TP-31 Login ends (auto).** Type a code, log out in a second tab and press *Redeem*. After the login the code is still in the
+  field.
+- [ ] **TP-32 Double click (auto).** Double-click *Redeem* with a code of 2 uses. One seat and one use are gone.
+- [ ] **TP-33 Suspended account (auto).** Suspend a learner with a seat. The seat stays in use until somebody takes it back, and the
+  learner gets no message.
+
 ### Training managers
 
 - [ ] **TP-40 Own organisation only (auto).** Log in as `manager.smith` and open `portal.php?pool=1`, `export.php` and `action.php`
@@ -111,6 +119,16 @@ About 15 minutes, on a site with the test data.
 - [ ] **TP-45 Download.** The CSV file has one line for each learner and course, letters such as "ü" are right, and a name that
   begins with "=" is not calculated.
 - [ ] **TP-46 On a phone.** At 390 pixels, learners appear as cards. Search for *Müller* and take back a seat.
+
+- [ ] **TP-47 List with one more name (auto).** With 4 seats, invite 4 people. Paste the same list with a fifth name: it is refused.
+  Raise the pool to 5 seats and send it again. One email leaves, the other 4 are named as skipped.
+- [ ] **TP-48 Manager of two clients (auto).** Give one account the right for codes at the hospital and the right for seats at
+  *Smith & Sons*. In each pool only the buttons of that right appear.
+- [ ] **TP-49 Unknown pool (auto).** As `manager.smith`, open `portal.php?pool=1` and `portal.php?pool=99999`, and `codes.php` and
+  `invite.php` with `&portal=1` in the same way. The answers do not differ.
+- [ ] **TP-50 Code without a limit (auto).** In a pool of 10 seats, 3 people redeem a code without a limit that staff have made. The
+  manager can create 7 codes, not 8.
+- [ ] **TP-51 Link for many (auto).** In a pool of 3,000 seats, make a shared link for 1,500 people.
 
 ### Administrators
 
@@ -140,6 +158,21 @@ About 15 minutes, on a site with the test data.
 - [ ] **TP-76 Support tab (auto).** The links open the forms on GitHub with the versions filled in. They contain nothing about the
   site.
 - [ ] **TP-77 Dark mode.** On Moodle 5.3, switch to dark mode and look at a pool, the portal and the page for codes.
+- [ ] **TP-78 Deleted cohort (auto).** Give a pool a cohort and two learners, then delete the cohort. Take back one seat by hand and
+  let `reclaim_inactive_seats_task` release the other. Both work without an error.
+- [ ] **TP-79 Course removed by mistake (auto).** Remove a course from a pool in use and add it again before cron runs. After cron
+  all learners are still enrolled.
+- [ ] **TP-80 Signs in names (auto).** Call an organisation `Bio<Med AG & Sons`, a pool `Under <30 & over 60` and a batch
+  `Order <17>`, and write `Discount <10 %` into the notes. The names are complete in headings, lists, the choice of the
+  organisation, the CSV files, messages and emails.
+- [ ] **TP-81 Pool opened again (auto).** Invite somebody, archive the pool before cron runs, let cron run, reopen the pool. The
+  email leaves with the next cron.
+- [ ] **TP-82 Address of a deleted account (auto).** Delete a learner who came by an email invitation. The address is gone from the
+  tab *Invitations*.
+- [ ] **TP-83 Copy of a course (auto).** Back up a course of a pool and restore it as a new course. The copy has no enrolments of the
+  pool, and the pool has no new course.
+- [ ] **TP-84 Login ended in a form (auto).** Open *Create codes*, *Invite learners* and *Edit pool*, each in turn. End the session
+  (log out in a second tab), send the form and log in. The same form for the same pool is open again, and nothing was saved.
 
 ## Trial with realistic data
 

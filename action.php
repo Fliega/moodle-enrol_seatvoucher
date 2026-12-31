@@ -59,8 +59,7 @@ if (in_array($action, ['removemanager', 'deleteorg'], true)) {
         $run = fn() => orgs::delete($id);
     }
 } else {
-    $pool = pools::get($poolid);
-    $access = access::require($pool, $portal);
+    [$pool, $access] = access::open($poolid, $portal);
     $params += ['pool' => $poolid, 'portal' => (int)$portal];
     $back = $portal
         ? new moodle_url('/enrol/seatvoucher/portal.php', ['pool' => $poolid])

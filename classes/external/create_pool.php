@@ -45,7 +45,7 @@ class create_pool extends external_api {
     public static function execute_parameters(): external_function_parameters {
         return new external_function_parameters([
             'orgid' => new external_value(PARAM_INT, 'organisation id'),
-            'name' => new external_value(PARAM_TEXT, 'name'),
+            'name' => new external_value(PARAM_RAW_TRIMMED, 'name'),
             'totalseats' => new external_value(PARAM_INT, 'number of seats'),
             'courseids' => new external_multiple_structure(
                 new external_value(PARAM_INT, 'course id'),

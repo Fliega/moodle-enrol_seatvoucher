@@ -100,3 +100,54 @@ Feature: Client portal
     And I am on the "enrol_seatvoucher > Portal" page
     And I should see "Safety"
     And I should not see "Secret"
+
+  Scenario: Send the same list again with one more name
+    Given the following "enrol_seatvoucher > managers" exist:
+      | org  | user | issue |
+      | ACME | rosa | 1     |
+    And I am on the "Safety" "enrol_seatvoucher > Portal pool" page logged in as "rosa"
+    And I follow "Invite learners"
+    And I set the field "Email addresses" to "ann@acme.test, ben@acme.test, cleo@acme.test, dan@acme.test"
+    And I press "Invite learners"
+    And I should see "Invitations being sent: 3. Skipped because an invitation is already open or the person has a seat: 1"
+    When I follow "Invite learners"
+    And I set the field "Email addresses" to "ann@acme.test, ben@acme.test, cleo@acme.test, dan@acme.test, eva@acme.test"
+    And I press "Invite learners"
+    Then I should see "Invitations being sent: 1."
+    And I should see "Being sent" in the "eva@acme.test" "table_row"
+    When I follow "Invite learners"
+    And I set the field "Email addresses" to "finn@acme.test"
+    And I press "Invite learners"
+    Then I should see "You can invite 0 more people."
+
+  Scenario Outline: After a long break a training manager logs in and is back at the form
+    Given the following "enrol_seatvoucher > managers" exist:
+      | org  | user | issue | revoke |
+      | ACME | rosa | 1     | 1      |
+    And I am on the "Safety" "enrol_seatvoucher > Portal pool" page logged in as "rosa"
+    And I follow "<page>"
+    When the session of "rosa" has ended beside the voucher page
+    And I press "<page>"
+    And I set the field "Username" to "rosa"
+    And I set the field "Password" to "rosa"
+    And I press "Log in"
+    Then the field "<field>" matches value ""
+    And I press "<page>"
+    And I should see "<answer>"
+
+    Examples:
+      | page            | field           | answer   |
+      | Create codes    | Name of the batch | codes    |
+      | Invite learners | Email addresses | Required |
+
+  Scenario: After a long break the form for a pool still belongs to this pool
+    Given I am on the "Safety" "enrol_seatvoucher > Pool" page logged in as "admin"
+    And I follow "Edit pool"
+    And I set the field "Seats" to "77"
+    When the session of "admin" has ended beside the voucher page
+    And I press "Save changes"
+    And I set the field "Username" to "admin"
+    And I set the field "Password" to "admin"
+    And I press "Log in"
+    Then the field "Name of the pool" matches value "Safety"
+    And the field "Seats" does not match value "77"

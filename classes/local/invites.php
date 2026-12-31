@@ -88,9 +88,10 @@ class invites {
      *
      * @param \stdClass $pool the pool
      * @param int $number seats that the new invitations could take
+     * @param bool $link one shared link instead of an email for each seat
      * @return string|null message, null when all is well
      */
-    public static function check_number(\stdClass $pool, int $number): ?string {
+    public static function check_number(\stdClass $pool, int $number, bool $link = false): ?string {
         global $DB;
 
         $free = (int)$pool->total_seats - (int)$pool->used_seats - self::open((int)$pool->id);
@@ -104,7 +105,39 @@ class invites {
               WHERE p.orgid = ? AND i.timecreated > ?',
             [$pool->orgid, time() - DAYSECS]
         );
-        return $sent + $number > self::MAX_DAILY ? get_string('error_invitedaily', 'enrol_seatvoucher', self::MAX_DAILY) : null;
+        // The limit is about emails, and a link sends none.
+        $new = $link ? 1 : $number;
+        return $sent + $new > self::MAX_DAILY ? get_string('error_invitedaily', 'enrol_seatvoucher', self::MAX_DAILY) : null;
+    }
+
+    /**
+     * Addresses that still need an invitation.
+     *
+     * @param int $poolid the pool
+     * @param string[] $addresses the addresses, in small letters
+     * @return string[] without those that have an open invitation or a seat
+     */
+    public static function missing(int $poolid, array $addresses): array {
+        global $DB;
+
+        if (!$addresses) {
+            return [];
+        }
+        [$in, $params] = $DB->get_in_or_equal(array_values($addresses));
+        $open = $DB->get_fieldset_select(
+            'enrol_seatvoucher_invites',
+            'email',
+            "poolid = ? AND status IN (?, ?) AND expires_at > ? AND times_used = 0 AND email $in",
+            [$poolid, self::WAITING, self::ACTIVE, time(), ...$params]
+        );
+        $seated = $DB->get_fieldset_sql(
+            "SELECT LOWER(u.email)
+               FROM {enrol_seatvoucher_seats} s
+               JOIN {user} u ON u.id = s.userid
+              WHERE s.poolid = ? AND s.status = ? AND LOWER(u.email) $in",
+            [$poolid, seats::ACTIVE, ...$params]
+        );
+        return array_values(array_diff($addresses, $open, $seated));
     }
 
     /**
@@ -112,27 +145,17 @@ class invites {
      *
      * @param int $poolid the pool
      * @param string[] $addresses the addresses
-     * @return int number of new invitations; addresses with an open one are left out
+     * @return int number of new invitations; addresses with an open one or a seat are left out
      */
     public static function create_emails(int $poolid, array $addresses): int {
-        global $DB;
-
-        $open = $DB->get_records_select_menu(
-            'enrol_seatvoucher_invites',
-            'poolid = ? AND status IN (?, ?) AND expires_at > ? AND times_used = 0 AND email IS NOT NULL',
-            [$poolid, self::WAITING, self::ACTIVE, time()],
-            '',
-            'id, email'
-        );
-        $new = 0;
-        foreach (array_diff($addresses, $open) as $address) {
+        $new = self::missing($poolid, $addresses);
+        foreach ($new as $address) {
             self::insert($poolid, $address, 1, self::WAITING, null);
-            $new++;
         }
         if ($new) {
             send_invites_task::queue($poolid);
         }
-        return $new;
+        return count($new);
     }
 
     /**
@@ -245,7 +268,9 @@ class invites {
             throw new refusal('invalidinvite');
         }
         if ($refusal = seats::check_ticket($invite, 'invite')) {
-            throw $refusal;
+            // Many people open the link of the email again to get to their courses.
+            $own = ['inviteid' => $invite->id, 'userid' => $user->id, 'status' => seats::ACTIVE];
+            throw $DB->record_exists('enrol_seatvoucher_seats', $own) ? new refusal('already') : $refusal;
         }
         if (
             $invite->email !== null
@@ -268,10 +293,32 @@ class invites {
     }
 
     /**
-     * Deletes invitations that nobody used. They hold addresses of people who may have no account here.
+     * Deletes the invitations of an address, unless another account still has it.
+     *
+     * @param string $email the address
+     */
+    public static function forget(string $email): void {
+        global $DB;
+        $email = \core_text::strtolower($email);
+        if ($email !== '' && !$DB->record_exists_select('user', 'LOWER(email) = ? AND deleted = 0', [$email])) {
+            $DB->delete_records('enrol_seatvoucher_invites', ['email' => $email]);
+        }
+    }
+
+    /**
+     * Deletes invitations that nobody used, and those of deleted accounts. They hold addresses of people who may have no
+     * account here.
      */
     public static function delete_old(): void {
         global $DB;
         $DB->delete_records_select('enrol_seatvoucher_invites', 'times_used = 0 AND expires_at < ?', [time() - 30 * DAYSECS]);
+        $addresses = $DB->get_fieldset_sql(
+            'SELECT DISTINCT i.email
+               FROM {enrol_seatvoucher_invites} i
+               JOIN {enrol_seatvoucher_seats} s ON s.inviteid = i.id
+               JOIN {user} u ON u.id = s.userid
+              WHERE i.email IS NOT NULL AND u.deleted = 1'
+        );
+        array_map([self::class, 'forget'], $addresses);
     }
 }

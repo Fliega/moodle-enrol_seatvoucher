@@ -26,6 +26,8 @@
 
 namespace enrol_seatvoucher\local;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\local\codes::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\task\generate_codes_task::class)]
 /**
  * Tests for voucher codes.
  *
@@ -118,6 +120,7 @@ final class codes_test extends \advanced_testcase {
      * @dataProvider typed_provider
      * @param string $typed what the person typed
      */
+    #[\PHPUnit\Framework\Attributes\DataProvider('typed_provider')]
     public function test_typed_codes(string $typed): void {
         $this->resetAfterTest();
         $pool = $this->gen()->create_pool();
@@ -218,11 +221,55 @@ final class codes_test extends \advanced_testcase {
      * @param array $data the values
      * @param string $field field with the message
      */
+    #[\PHPUnit\Framework\Attributes\DataProvider('invalid_provider')]
     public function test_invalid_batch(array $data, string $field): void {
         $this->resetAfterTest();
         $this->assertSame([$field], array_keys(codes::validate($data)));
         $pool = $this->gen()->create_pool();
         $this->expectException(\moodle_exception::class);
         codes::create_batch((int)$pool->id, (object)$data);
+    }
+
+    /**
+     * A code without a limit promises no seats, and its uses do not make room for more codes than there are seats.
+     */
+    public function test_open_without_limit(): void {
+        $this->resetAfterTest();
+        $pool = $this->gen()->create_pool(['total_seats' => 10]);
+        $code = $this->gen()->create_code(['poolid' => $pool->id, 'max_uses' => 0]);
+        $this->gen()->create_code(['poolid' => $pool->id, 'quantity' => 4]);
+        foreach (range(1, 3) as $ignored) {
+            codes::redeem($code->code, (int)$this->getDataGenerator()->create_user()->id);
+        }
+        $this->assertSame(4, codes::open((int)$pool->id));
+    }
+
+    /**
+     * Signs that no prefix can have are refused, not left out.
+     */
+    public function test_prefix_with_a_sign(): void {
+        $this->assertArrayHasKey('prefix', codes::validate(['quantity' => 1, 'prefix' => 'WARD<3']));
+        $this->assertSame([], codes::validate(['quantity' => 1, 'prefix' => ' ward-3 ']));
+    }
+
+    /**
+     * A right code from a pool that is closed or full costs no use and does not count as a guess.
+     */
+    public function test_refused_code_stays_valid(): void {
+        global $DB;
+        $this->resetAfterTest();
+        $pool = $this->gen()->create_pool(['total_seats' => 1]);
+        $code = $this->gen()->create_code(['poolid' => $pool->id]);
+        [$first, $second] = [$this->getDataGenerator()->create_user(), $this->getDataGenerator()->create_user()];
+        $this->gen()->create_seat(['poolid' => $pool->id, 'userid' => $first->id]);
+        for ($i = 0; $i <= codes::MAX_ATTEMPTS; $i++) {
+            $this->assertSame('full', $this->reason(fn() => codes::redeem($code->code, (int)$second->id)));
+        }
+        $DB->set_field('enrol_seatvoucher_orgs', 'status', orgs::SUSPENDED, ['id' => $pool->orgid]);
+        seats::release((int)$pool->id, (int)$first->id, seats::REVOKED);
+        $this->assertSame('ended', $this->reason(fn() => codes::redeem($code->code, (int)$second->id)));
+        $DB->set_field('enrol_seatvoucher_orgs', 'status', orgs::ACTIVE, ['id' => $pool->orgid]);
+        $this->assertSame('', $this->reason(fn() => codes::redeem($code->code, (int)$second->id)));
+        $this->assertEquals(1, $DB->get_field('enrol_seatvoucher_codes', 'times_used', ['id' => $code->id]));
     }
 }

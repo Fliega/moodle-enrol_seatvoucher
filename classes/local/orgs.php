@@ -50,14 +50,13 @@ class orgs {
     }
 
     /**
-     * Name for output, already escaped by format_string() unless asked otherwise.
+     * Name for templates and plain text. It is not escaped.
      *
      * @param \stdClass $org the organisation
-     * @param bool $escape false for templates that escape themselves and for plain text
      * @return string
      */
-    public static function name(\stdClass $org, bool $escape = false): string {
-        return format_string($org->name, true, ['context' => \context_system::instance(), 'escape' => $escape]);
+    public static function name(\stdClass $org): string {
+        return names::plain($org->name);
     }
 
     /**
@@ -71,7 +70,7 @@ class orgs {
         global $DB;
 
         $errors = [];
-        if (trim($data['name'] ?? '') === '') {
+        if (trim(names::plain($data['name'] ?? '')) === '') {
             $errors['name'] = get_string('required');
         }
         $code = self::normalise_code($data['code'] ?? '');

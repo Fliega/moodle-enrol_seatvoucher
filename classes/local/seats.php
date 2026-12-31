@@ -369,7 +369,8 @@ class seats {
         if ($other) {
             // That seat found the person in the cohort already. It answers for the membership from now on.
             $DB->set_field('enrol_seatvoucher_seats', 'cohortid', $seat->cohortid, ['id' => reset($other)->id]);
-        } else {
+        } else if ($DB->record_exists('cohort', ['id' => $seat->cohortid])) {
+            // Somebody may have deleted the cohort in the meantime, and with it all memberships.
             cohort_remove_member($seat->cohortid, $seat->userid);
         }
         $DB->set_field('enrol_seatvoucher_seats', 'cohortid', null, ['id' => $seat->id]);

@@ -48,9 +48,9 @@ class create_codes extends external_api {
             'poolid' => new external_value(PARAM_INT, 'pool id'),
             'quantity' => new external_value(PARAM_INT, 'number of codes, up to 500'),
             'maxuses' => new external_value(PARAM_INT, 'uses of each code, 0 for no limit', VALUE_DEFAULT, 1),
-            'prefix' => new external_value(PARAM_TEXT, 'text in front of each code', VALUE_DEFAULT, ''),
+            'prefix' => new external_value(PARAM_RAW_TRIMMED, 'text in front of each code', VALUE_DEFAULT, ''),
             'expiresat' => new external_value(PARAM_INT, 'last moment for the codes, 0 for none', VALUE_DEFAULT, 0),
-            'name' => new external_value(PARAM_TEXT, 'name of the batch', VALUE_DEFAULT, ''),
+            'name' => new external_value(PARAM_RAW_TRIMMED, 'name of the batch', VALUE_DEFAULT, ''),
         ]);
     }
 

@@ -39,13 +39,14 @@ access::require($pool, false);
 $back = new moodle_url('/enrol/seatvoucher/pool.php', ['id' => $id, 'tab' => 'courses']);
 page::start('addcourses.php', ['pool' => $id], get_string('addcourses', 'enrol_seatvoucher'), [pools::name($pool) => $back]);
 
-$form = new courses_form($PAGE->url);
+// As a string the address keeps its parameters, so that people get back here if they have to log in again.
+$form = new courses_form($PAGE->url->out(false));
 $form->set_data(['pool' => $id]);
 if ($form->is_cancelled()) {
     redirect($back);
 }
 if ($data = $form->get_data()) {
-    $present = array_column(pools::courses($id, true), 'courseid');
+    $present = array_column(pools::courses($id), 'courseid');
     foreach (array_diff($data->courses, $present) as $courseid) {
         pools::add_course($id, (int)$courseid, (int)$data->roleid, $data->groupname);
     }

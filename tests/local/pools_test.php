@@ -28,6 +28,12 @@ namespace enrol_seatvoucher\local;
 
 use enrol_seatvoucher\task\sync_pool_task;
 
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\local\pools::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\local\orgs::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\local\course_access::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\local\managers::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\local\refusal::class)]
+#[\PHPUnit\Framework\Attributes\CoversClass(\enrol_seatvoucher\task\sync_pool_task::class)]
 /**
  * Tests for pools and organisations.
  *
@@ -226,5 +232,29 @@ final class pools_test extends \advanced_testcase {
         $this->assertStringStartsWith('No new seats before', pools::closed($pool, $org)->staff_text());
         // A reason without a text of its own keeps the normal one.
         $this->assertSame((new refusal('full'))->getMessage(), (new refusal('full'))->staff_text());
+    }
+
+    /**
+     * A course is removed by mistake and added again before the task has run. Nobody loses the enrolment.
+     */
+    public function test_removed_course_comes_back(): void {
+        $this->resetAfterTest();
+        $this->preventResetByRollback();
+        $courses = [$this->getDataGenerator()->create_course(), $this->getDataGenerator()->create_course()];
+        $pool = $this->gen()->create_pool(['courses' => $courses]);
+        $early = $this->getDataGenerator()->create_user();
+        $this->gen()->create_seat(['poolid' => $pool->id, 'userid' => $early->id]);
+        $row = array_column(pools::courses((int)$pool->id), null, 'courseid')[$courses[0]->id];
+        pools::remove_course((int)$row->id);
+        $this->assertCount(1, pools::courses((int)$pool->id));
+        // This person takes a seat in between and gets the course from the task.
+        $late = $this->getDataGenerator()->create_user();
+        $this->gen()->create_seat(['poolid' => $pool->id, 'userid' => $late->id]);
+        $this->assertEquals($row->id, pools::add_course((int)$pool->id, (int)$courses[0]->id, (int)$row->roleid));
+        $this->runAdhocTasks(\enrol_seatvoucher\task\sync_pool_task::class);
+        $this->assertCount(2, pools::courses((int)$pool->id));
+        foreach ([$early, $late] as $user) {
+            $this->assertTrue(is_enrolled(\context_course::instance($courses[0]->id), $user));
+        }
     }
 }

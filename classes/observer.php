@@ -26,6 +26,7 @@
 namespace enrol_seatvoucher;
 
 use enrol_seatvoucher\local\domains;
+use enrol_seatvoucher\local\invites;
 use enrol_seatvoucher\local\managers;
 use enrol_seatvoucher\local\seats;
 
@@ -69,6 +70,7 @@ class observer {
         }
         $DB->delete_records('enrol_seatvoucher_managers', ['userid' => $userid]);
         managers::reset_cache($userid);
+        invites::forget((string)($event->other['email'] ?? ''));
     }
 
     /**
