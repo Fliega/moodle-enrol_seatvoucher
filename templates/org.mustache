@@ -1,0 +1,115 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template enrol_seatvoucher/org
+
+    One client organisation.
+
+    @copyright 2026 Fliega {@link http://fliega.com}
+    @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Example context (json):
+    {
+        "code": "MARY",
+        "closed": "",
+        "contractstart": "1 January 2027",
+        "contractend": "31 December 2027",
+        "domains": "mary.example",
+        "domainwarning": false,
+        "notes": "Invoice in March",
+        "editurl": "#",
+        "deleteurl": "",
+        "newpoolurl": "#",
+        "newmanagerurl": "#",
+        "pools": [
+            {
+                "total": 80,
+                "used": 52,
+                "free": 28,
+                "started": 41,
+                "percent": 65,
+                "level": "normal",
+                "name": "Infection control 2027",
+                "organisation": "St. Mary Hospital",
+                "url": "#",
+                "validuntil": "31 December 2027",
+                "closed": "",
+                "archived": false
+            }
+        ],
+        "managers": [
+            {
+                "name": "Rosa Keller",
+                "issue": true,
+                "revoke": false,
+                "editurl": "#",
+                "removeurl": "#"
+            }
+        ]
+    }
+}}
+<div class="esv">
+    {{#closed}}<div class="alert alert-warning">{{closed}}</div>{{/closed}}
+    <div class="esv-actions">
+        <a class="btn btn-secondary" href="{{editurl}}">{{#str}}editorg, enrol_seatvoucher{{/str}}</a>
+        {{#deleteurl}}<a class="btn btn-secondary" href="{{deleteurl}}">{{#str}}action_deleteorg, enrol_seatvoucher{{/str}}</a>{{/deleteurl}}
+    </div>
+    <dl class="esv-facts">
+        <div><dt>{{#str}}orgcode, enrol_seatvoucher{{/str}}</dt><dd>{{code}}</dd></div>
+        {{#contractstart}}<div><dt>{{#str}}contractstart, enrol_seatvoucher{{/str}}</dt><dd>{{contractstart}}</dd></div>{{/contractstart}}
+        <div><dt>{{#str}}contractend, enrol_seatvoucher{{/str}}</dt><dd>{{contractend}}</dd></div>
+        {{#domains}}<div><dt>{{#str}}domains, enrol_seatvoucher{{/str}}</dt><dd>{{domains}}</dd></div>{{/domains}}
+        {{#notes}}<div><dt>{{#str}}notes, enrol_seatvoucher{{/str}}</dt><dd>{{{notes}}}</dd></div>{{/notes}}
+    </dl>
+    {{#domainwarning}}<div class="alert alert-warning">{{#str}}domainwarning, enrol_seatvoucher{{/str}}</div>{{/domainwarning}}
+
+    <h2>{{#str}}seatpools, enrol_seatvoucher{{/str}}</h2>
+    {{#newpoolurl}}<div class="esv-actions"><a class="btn btn-primary" href="{{newpoolurl}}">{{#str}}newpool, enrol_seatvoucher{{/str}}</a></div>{{/newpoolurl}}
+    {{#pools.0}}{{> enrol_seatvoucher/org_pools }}{{/pools.0}}
+    {{^pools.0}}<p class="esv-empty">{{#str}}nopools, enrol_seatvoucher{{/str}}</p>{{/pools.0}}
+
+    <h2>{{#str}}managers, enrol_seatvoucher{{/str}}</h2>
+    <p>{{#str}}managers_text, enrol_seatvoucher{{/str}}</p>
+    <div class="esv-actions"><a class="btn btn-primary" href="{{newmanagerurl}}">{{#str}}newmanager, enrol_seatvoucher{{/str}}</a></div>
+    {{#managers.0}}
+    <div class="table-responsive esv-scroll">
+        <table class="table esv-table">
+            <thead>
+                <tr>
+                    <th scope="col">{{#str}}fullname, core{{/str}}</th>
+                    <th scope="col">{{#str}}canissue, enrol_seatvoucher{{/str}}</th>
+                    <th scope="col">{{#str}}canrevoke, enrol_seatvoucher{{/str}}</th>
+                    <th scope="col">{{#str}}actions, core{{/str}}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#managers}}
+                <tr>
+                    <th scope="row" class="esv-name">{{name}}</th>
+                    <td data-label="{{#str}}canissue, enrol_seatvoucher{{/str}}">{{#issue}}{{#str}}yes, core{{/str}}{{/issue}}{{^issue}}{{#str}}no, core{{/str}}{{/issue}}</td>
+                    <td data-label="{{#str}}canrevoke, enrol_seatvoucher{{/str}}">{{#revoke}}{{#str}}yes, core{{/str}}{{/revoke}}{{^revoke}}{{#str}}no, core{{/str}}{{/revoke}}</td>
+                    <td class="esv-links">
+                        <a href="{{editurl}}">{{#str}}edit, core{{/str}}</a>
+                        <a href="{{removeurl}}">{{#str}}remove, core{{/str}}</a>
+                    </td>
+                </tr>
+                {{/managers}}
+            </tbody>
+        </table>
+    </div>
+    {{/managers.0}}
+</div>

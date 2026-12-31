@@ -1,0 +1,63 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template enrol_seatvoucher/portal
+
+    Client portal with all organisations of a training manager.
+
+    @copyright 2026 Fliega {@link http://fliega.com}
+    @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Example context (json):
+    {
+        "orgs": [
+            {
+                "name": "St. Mary Hospital",
+                "haspools": true,
+                "exporturl": "#",
+                "pools": [
+                    {
+                        "total": 80,
+                        "used": 52,
+                        "free": 28,
+                        "started": 41,
+                        "percent": 65,
+                        "level": "normal",
+                        "name": "Infection control 2027",
+                        "organisation": "St. Mary Hospital",
+                        "url": "#",
+                        "validuntil": "31 December 2027",
+                        "closed": "",
+                        "archived": false
+                    }
+                ]
+            }
+        ]
+    }
+}}
+<div class="esv">
+    {{#orgs}}
+    <section class="esv-org">
+        <h2>{{name}}</h2>
+        {{#haspools}}
+        <div class="esv-actions"><a class="btn btn-secondary" href="{{exporturl}}">{{#str}}exportlearners, enrol_seatvoucher{{/str}}</a></div>
+        {{> enrol_seatvoucher/org_pools }}
+        {{/haspools}}
+        {{^haspools}}<p class="esv-empty">{{#str}}nopools, enrol_seatvoucher{{/str}}</p>{{/haspools}}
+    </section>
+    {{/orgs}}
+</div>

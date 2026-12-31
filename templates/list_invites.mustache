@@ -1,0 +1,67 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template enrol_seatvoucher/list_invites
+
+    Invitations.
+
+    @copyright 2026 Fliega {@link http://fliega.com}
+    @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Example context (json):
+    {
+        "rows": [
+            {
+                "email": "ben@mary.example",
+                "uses": "0 / 1",
+                "expires": "2 February 2027",
+                "time": "3 January 2027",
+                "status": "Active",
+                "statusname": "active",
+                "revocable": true,
+                "revokeurl": "#"
+            }
+        ]
+    }
+}}
+{{#rows.0}}
+<div class="table-responsive esv-scroll">
+    <table class="table esv-table">
+        <thead>
+            <tr>
+                <th scope="col">{{#str}}invitedperson, enrol_seatvoucher{{/str}}</th>
+                <th scope="col">{{#str}}column_uses, enrol_seatvoucher{{/str}}</th>
+                <th scope="col">{{#str}}expires, enrol_seatvoucher{{/str}}</th>
+                <th scope="col">{{#str}}column_status, enrol_seatvoucher{{/str}}</th>
+                <th scope="col">{{#str}}actions, core{{/str}}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{#rows}}
+            <tr>
+                <th scope="row" class="esv-name">{{email}}<span class="esv-hint">{{time}}</span></th>
+                <td data-label="{{#str}}column_uses, enrol_seatvoucher{{/str}}">{{uses}}</td>
+                <td data-label="{{#str}}expires, enrol_seatvoucher{{/str}}">{{expires}}</td>
+                <td data-label="{{#str}}column_status, enrol_seatvoucher{{/str}}"><span class="esv-badge esv-{{statusname}}">{{status}}</span></td>
+                <td class="esv-links">{{#revocable}}<a href="{{revokeurl}}">{{#str}}action_revokeinvite, enrol_seatvoucher{{/str}}</a>{{/revocable}}</td>
+            </tr>
+            {{/rows}}
+        </tbody>
+    </table>
+</div>
+{{/rows.0}}
+{{^rows.0}}<p class="esv-empty">{{#str}}noinvites, enrol_seatvoucher{{/str}}</p>{{/rows.0}}

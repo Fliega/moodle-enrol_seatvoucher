@@ -1,0 +1,335 @@
+/**
+ * Styles of the voucher and seat licence enrolment.
+ *
+ * All names start with "esv". The variables of Bootstrap 5 exist from Moodle 5.0 on, so each has a value for 4.5.
+ *
+ * @package    enrol_seatvoucher
+ * @copyright  2026 Fliega {@link http://fliega.com}
+ * @license    https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+.esv {
+    --esv-line: var(--bs-border-color, #dee2e6);
+    --esv-soft: var(--bs-tertiary-bg, #f5f6f7);
+    --esv-quiet: var(--bs-secondary-color, #555c63);
+}
+
+.esv h2,
+.esv h3 {
+    margin-top: 1.5rem;
+    font-size: 1.25rem;
+}
+
+.esv-narrow {
+    max-width: 36rem;
+}
+
+.esv-narrow form {
+    margin: 1rem 0;
+}
+
+.esv-narrow .btn {
+    margin-top: 0.75rem;
+}
+
+.esv-box {
+    margin: 1rem 0;
+    padding: 0 1rem 0.5rem;
+    border: 1px solid var(--esv-line);
+    border-radius: 0.5rem;
+}
+
+.esv-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1rem 0;
+}
+
+.esv-tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin: 1rem 0;
+}
+
+.esv-tile {
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--esv-line);
+    border-radius: 0.5rem;
+}
+
+.esv-tile dt {
+    color: var(--esv-quiet);
+    font-size: 0.875rem;
+    font-weight: 400;
+}
+
+.esv-tile dd {
+    margin: 0;
+    font-size: 1.75rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+}
+
+@media (min-width: 768px) {
+    .esv-tiles {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+.esv-bar {
+    height: 0.5rem;
+    overflow: hidden;
+    border-radius: 0.25rem;
+    background-color: var(--esv-line);
+}
+
+.esv-bar span {
+    display: block;
+    height: 100%;
+    background-color: #0f6cbf;
+}
+
+.esv-bar-high span {
+    background-color: #b35c00;
+}
+
+.esv-bar-full span {
+    background-color: #ca3120;
+}
+
+.esv-usage-text {
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.esv-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2rem;
+    margin: 1rem 0;
+}
+
+.esv-facts dt {
+    color: var(--esv-quiet);
+    font-size: 0.875rem;
+    font-weight: 400;
+}
+
+.esv-facts dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+.esv-scroll {
+    position: relative;
+    margin-top: 1rem;
+}
+
+.esv-table th[scope="row"] {
+    font-weight: 400;
+}
+
+.esv-table .esv-name {
+    min-width: 11rem;
+    overflow-wrap: break-word;
+}
+
+.esv-table .esv-date {
+    white-space: nowrap;
+}
+
+.esv-table .esv-wide {
+    min-width: 12rem;
+}
+
+/* On phones each row becomes a card, and each value stands behind the name of its column. */
+@media (max-width: 767.98px) {
+    .esv-table {
+        border: 0;
+    }
+
+    .esv-table,
+    .esv-table tbody,
+    .esv-table tr,
+    .esv-table th[scope="row"],
+    .esv-table td {
+        display: block;
+        width: 100%;
+    }
+
+    .esv-table thead {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    .esv-table tr {
+        margin-bottom: 0.75rem;
+        padding: 0.5rem 0.75rem;
+        border: 1px solid var(--esv-line);
+        border-radius: 0.5rem;
+    }
+
+    .esv-table tr > * {
+        padding: 0.25rem 0;
+        border: 0;
+    }
+
+    .esv-table td:empty {
+        display: none;
+    }
+
+    .esv-table td[data-label] {
+        display: grid;
+        grid-template-columns: 9rem minmax(0, 1fr);
+        column-gap: 0.75rem;
+    }
+
+    .esv-table td[data-label]::before {
+        grid-row: 1 / span 3;
+        color: var(--esv-quiet);
+        content: attr(data-label);
+        font-size: 0.875rem;
+    }
+
+    .esv-table td[data-label] > .esv-badge {
+        justify-self: start;
+    }
+}
+
+.esv-hint {
+    display: block;
+    color: var(--esv-quiet);
+    font-size: 0.875rem;
+}
+
+.esv-name a,
+.esv p a:not(.btn) {
+    display: inline-block;
+    padding: 0.125rem 0;
+}
+
+.esv-links a {
+    display: inline-block;
+    padding: 0.125rem 0;
+    margin-inline-end: 0.75rem;
+}
+
+.esv-badge {
+    display: inline-block;
+    padding: 0.125rem 0.5rem;
+    border: 1px solid var(--esv-line);
+    border-radius: 1rem;
+    background-color: var(--esv-soft);
+    font-size: 0.875rem;
+    white-space: nowrap;
+}
+
+.esv-badge.esv-completed,
+.esv-badge.esv-active {
+    border-color: #357a32;
+}
+
+.esv-badge.esv-failed,
+.esv-badge.esv-revoked,
+.esv-badge.esv-expired {
+    border-color: #ca3120;
+}
+
+.esv-code {
+    color: inherit;
+    font-size: 1rem;
+    white-space: nowrap;
+}
+
+.esv-codefield {
+    font-family: monospace;
+    text-transform: uppercase;
+}
+
+.esv-check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.75rem;
+    min-height: 1.75rem;
+    margin: 0;
+}
+
+.esv-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+.esv-search {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 1rem 0;
+}
+
+.esv-search label {
+    margin: 0;
+}
+
+.esv-search .form-control {
+    width: 16rem;
+    max-width: 100%;
+}
+
+.esv-empty {
+    margin: 1rem 0;
+    padding: 1.5rem;
+    border: 1px dashed var(--esv-line);
+    border-radius: 0.5rem;
+}
+
+.esv-empty h2 {
+    margin-top: 0;
+}
+
+.esv-cards {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    margin: 1rem 0;
+}
+
+@media (min-width: 768px) {
+    .esv-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+.esv-card {
+    padding: 1rem;
+    border: 1px solid var(--esv-line);
+    border-radius: 0.5rem;
+}
+
+.esv-card h2 {
+    margin-top: 0;
+}
+
+.esv-notice {
+    margin: 2rem 0 0;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--esv-line);
+    color: var(--esv-quiet);
+    font-size: 0.875rem;
+}
+
+.esv-notice a {
+    display: inline-block;
+    padding: 0.125rem 0;
+    text-decoration: underline;
+}

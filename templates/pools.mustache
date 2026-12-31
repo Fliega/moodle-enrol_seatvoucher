@@ -1,0 +1,87 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template enrol_seatvoucher/pools
+
+    All pools a person can manage.
+
+    @copyright 2026 Fliega {@link http://fliega.com}
+    @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Example context (json):
+    {
+        "disabled": true,
+        "enableurl": "#",
+        "noorgs": false,
+        "neworgurl": "#",
+        "newpoolurl": "#",
+        "figures": {
+            "total": 80,
+            "used": 52,
+            "free": 28,
+            "started": 41,
+            "percent": 65,
+            "level": "normal"
+        },
+        "rows": [
+            {
+                "total": 80,
+                "used": 52,
+                "free": 28,
+                "started": 41,
+                "percent": 65,
+                "level": "normal",
+                "name": "Infection control 2027",
+                "organisation": "St. Mary Hospital",
+                "url": "#",
+                "validuntil": "31 December 2027",
+                "closed": "",
+                "archived": false
+            }
+        ],
+        "archived": false,
+        "switchurl": "#",
+        "paging": ""
+    }
+}}
+<div class="esv">
+    {{#disabled}}
+    <div class="alert alert-warning">
+        {{#str}}plugindisabled, enrol_seatvoucher{{/str}}
+        {{#enableurl}}<a href="{{enableurl}}">{{#str}}manageenrols, enrol{{/str}}</a>{{/enableurl}}
+    </div>
+    {{/disabled}}
+    {{#noorgs}}
+    <div class="esv-empty">
+        <h2>{{#str}}start_title, enrol_seatvoucher{{/str}}</h2>
+        <p>{{#str}}start_text, enrol_seatvoucher{{/str}}</p>
+        {{#neworgurl}}<a class="btn btn-primary" href="{{neworgurl}}">{{#str}}neworg, enrol_seatvoucher{{/str}}</a>{{/neworgurl}}
+    </div>
+    {{/noorgs}}
+    {{^noorgs}}
+    <div class="esv-actions">
+        <a class="btn btn-primary" href="{{newpoolurl}}">{{#str}}newpool, enrol_seatvoucher{{/str}}</a>
+        <a class="btn btn-secondary" href="{{switchurl}}">{{#archived}}{{#str}}showopen, enrol_seatvoucher{{/str}}{{/archived}}{{^archived}}{{#str}}showarchived, enrol_seatvoucher{{/str}}{{/archived}}</a>
+    </div>
+    {{#rows.0}}
+    {{#figures}}{{> enrol_seatvoucher/figures }}{{/figures}}
+    {{> enrol_seatvoucher/pools_list }}
+    {{/rows.0}}
+    {{^rows.0}}<p class="esv-empty">{{#str}}nopools, enrol_seatvoucher{{/str}}</p>{{/rows.0}}
+    {{{paging}}}
+    {{/noorgs}}
+</div>

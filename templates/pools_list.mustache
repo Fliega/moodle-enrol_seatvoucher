@@ -1,0 +1,72 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template enrol_seatvoucher/pools_list
+
+    Table of pools with their organisation.
+
+    @copyright 2026 Fliega {@link http://fliega.com}
+    @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Example context (json):
+    {
+        "rows": [
+            {
+                "total": 80,
+                "used": 52,
+                "free": 28,
+                "started": 41,
+                "percent": 65,
+                "level": "normal",
+                "name": "Infection control 2027",
+                "organisation": "St. Mary Hospital",
+                "url": "#",
+                "validuntil": "31 December 2027",
+                "closed": "",
+                "archived": false
+            }
+        ]
+    }
+}}
+<div class="table-responsive esv-scroll">
+    <table class="table esv-table">
+        <thead>
+            <tr>
+                <th scope="col">{{#str}}poolname, enrol_seatvoucher{{/str}}</th>
+                <th scope="col">{{#str}}organisation, enrol_seatvoucher{{/str}}</th>
+                <th scope="col">{{#str}}usedseats, enrol_seatvoucher{{/str}}</th>
+                <th scope="col">{{#str}}startedseats, enrol_seatvoucher{{/str}}</th>
+                <th scope="col">{{#str}}validuntil, enrol_seatvoucher{{/str}}</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{#rows}}
+            <tr>
+                <th scope="row" class="esv-name">
+                    {{#url}}<a href="{{url}}">{{name}}</a>{{/url}}{{^url}}{{name}}{{/url}}
+                    {{#archived}}<span class="esv-badge">{{#str}}archived, enrol_seatvoucher{{/str}}</span>{{/archived}}
+                    {{#closed}}<span class="esv-hint">{{closed}}</span>{{/closed}}
+                </th>
+                <td data-label="{{#str}}organisation, enrol_seatvoucher{{/str}}">{{organisation}}</td>
+                <td data-label="{{#str}}usedseats, enrol_seatvoucher{{/str}}" class="esv-wide">{{> enrol_seatvoucher/bar }}</td>
+                <td data-label="{{#str}}startedseats, enrol_seatvoucher{{/str}}">{{started}}</td>
+                <td data-label="{{#str}}validuntil, enrol_seatvoucher{{/str}}" class="esv-date">{{validuntil}}</td>
+            </tr>
+            {{/rows}}
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,66 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template enrol_seatvoucher/list_ledger
+
+    Seat movements.
+
+    @copyright 2026 Fliega {@link http://fliega.com}
+    @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Example context (json):
+    {
+        "staff": true,
+        "rows": [
+            {
+                "time": "3/01/27, 10:15",
+                "action": "Seat claimed: Voucher code",
+                "learner": "Ann Weber",
+                "delta": "-1",
+                "balance": "28",
+                "actor": "Ann Weber"
+            }
+        ]
+    }
+}}
+{{#staff}}<div class="esv-actions"><a class="btn btn-secondary" href="{{ledgerurl}}">{{#str}}exportledger, enrol_seatvoucher{{/str}}</a></div>{{/staff}}
+<div class="table-responsive esv-scroll">
+    <table class="table esv-table">
+        <thead>
+            <tr>
+                <th scope="col">{{#str}}column_time, enrol_seatvoucher{{/str}}</th>
+                <th scope="col">{{#str}}column_action, enrol_seatvoucher{{/str}}</th>
+                <th scope="col">{{#str}}column_learner, enrol_seatvoucher{{/str}}</th>
+                <th scope="col">{{#str}}column_delta, enrol_seatvoucher{{/str}}</th>
+                <th scope="col">{{#str}}column_balance, enrol_seatvoucher{{/str}}</th>
+                {{#staff}}<th scope="col">{{#str}}column_actor, enrol_seatvoucher{{/str}}</th>{{/staff}}
+            </tr>
+        </thead>
+        <tbody>
+            {{#rows}}
+            <tr>
+                <td data-label="{{#str}}column_time, enrol_seatvoucher{{/str}}">{{time}}</td>
+                <th scope="row" class="esv-name">{{action}}</th>
+                <td data-label="{{#str}}column_learner, enrol_seatvoucher{{/str}}">{{learner}}</td>
+                <td data-label="{{#str}}column_delta, enrol_seatvoucher{{/str}}">{{delta}}</td>
+                <td data-label="{{#str}}column_balance, enrol_seatvoucher{{/str}}">{{balance}}</td>
+                {{#staff}}<td data-label="{{#str}}column_actor, enrol_seatvoucher{{/str}}">{{actor}}</td>{{/staff}}
+            </tr>
+            {{/rows}}
+        </tbody>
+    </table>
+</div>

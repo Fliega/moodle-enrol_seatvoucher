@@ -1,0 +1,103 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template enrol_seatvoucher/list_seats
+
+    People with a seat.
+
+    @copyright 2026 Fliega {@link http://fliega.com}
+    @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Example context (json):
+    {
+        "rows": [
+            {
+                "id": 7,
+                "name": "Ann Weber",
+                "email": "ann@mary.example",
+                "source": "Voucher code",
+                "claimed": "3 January 2027",
+                "lastaccess": "5 January 2027",
+                "status": "In progress",
+                "statusname": "inprogress",
+                "progress": "1 / 3",
+                "releaseurl": "#"
+            }
+        ],
+        "release": true,
+        "search": "",
+        "filtered": false,
+        "searchurl": "#",
+        "searchparams": [
+            {
+                "name": "id",
+                "value": "4"
+            }
+        ],
+        "bulkurl": "#",
+        "pool": 4,
+        "portal": 0
+    }
+}}
+<form class="esv-search" method="get" action="{{searchurl}}" role="search">
+    {{#searchparams}}<input type="hidden" name="{{name}}" value="{{value}}">{{/searchparams}}
+    <label for="esv-search">{{#str}}searchlearner, enrol_seatvoucher{{/str}}</label>
+    <input type="search" class="form-control" id="esv-search" name="search" value="{{search}}" maxlength="100">
+    <button type="submit" class="btn btn-secondary">{{#str}}search, core{{/str}}</button>
+</form>
+{{#rows.0}}
+<form method="get" action="{{bulkurl}}">
+    <input type="hidden" name="action" value="release">
+    <input type="hidden" name="pool" value="{{pool}}">
+    <input type="hidden" name="portal" value="{{portal}}">
+    <div class="table-responsive esv-scroll">
+        <table class="table esv-table">
+            <thead>
+                <tr>
+                    {{#release}}<th scope="col">{{#str}}select, core{{/str}}</th>{{/release}}
+                    <th scope="col">{{#str}}column_learner, enrol_seatvoucher{{/str}}</th>
+                    <th scope="col">{{#str}}column_claimed, enrol_seatvoucher{{/str}}</th>
+                    <th scope="col">{{#str}}column_status, enrol_seatvoucher{{/str}}</th>
+                    <th scope="col">{{#str}}column_lastaccess, enrol_seatvoucher{{/str}}</th>
+                    {{#release}}<th scope="col">{{#str}}actions, core{{/str}}</th>{{/release}}
+                </tr>
+            </thead>
+            <tbody>
+                {{#rows}}
+                <tr>
+                    {{#release}}
+                    <td>
+                        <label class="esv-check" for="esv-seat-{{id}}">
+                            <input type="checkbox" id="esv-seat-{{id}}" name="seats[]" value="{{id}}">
+                            <span class="esv-sr">{{name}}</span>
+                        </label>
+                    </td>
+                    {{/release}}
+                    <th scope="row" class="esv-name">{{name}}<span class="esv-hint">{{email}}</span></th>
+                    <td data-label="{{#str}}column_claimed, enrol_seatvoucher{{/str}}">{{claimed}}<span class="esv-hint">{{source}}</span></td>
+                    <td data-label="{{#str}}column_status, enrol_seatvoucher{{/str}}"><span class="esv-badge esv-{{statusname}}">{{status}}</span>{{#progress}} <span class="esv-hint">{{progress}}</span>{{/progress}}</td>
+                    <td data-label="{{#str}}column_lastaccess, enrol_seatvoucher{{/str}}">{{lastaccess}}</td>
+                    {{#release}}<td class="esv-links"><a href="{{releaseurl}}">{{#str}}action_release, enrol_seatvoucher{{/str}}</a></td>{{/release}}
+                </tr>
+                {{/rows}}
+            </tbody>
+        </table>
+    </div>
+    {{#release}}<button type="submit" class="btn btn-secondary">{{#str}}releaseselected, enrol_seatvoucher{{/str}}</button>{{/release}}
+</form>
+{{/rows.0}}
+{{^rows.0}}<p class="esv-empty">{{#filtered}}{{#str}}nomatch, enrol_seatvoucher{{/str}}{{/filtered}}{{^filtered}}{{#str}}noseats, enrol_seatvoucher{{/str}}{{/filtered}}</p>{{/rows.0}}

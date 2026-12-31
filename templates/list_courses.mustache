@@ -1,0 +1,70 @@
+{{!
+    This file is part of Moodle - https://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <https://www.gnu.org/licenses/>.
+}}
+{{!
+    @template enrol_seatvoucher/list_courses
+
+    Courses of a pool.
+
+    @copyright 2026 Fliega {@link http://fliega.com}
+    @license   https://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+
+    Example context (json):
+    {
+        "staff": true,
+        "rows": [
+            {
+                "name": "Hand hygiene",
+                "url": "#",
+                "hidden": false,
+                "role": "Student",
+                "group": "St. Mary",
+                "removing": false,
+                "removable": true,
+                "removeurl": "#"
+            }
+        ]
+    }
+}}
+{{#rows.0}}
+<div class="table-responsive esv-scroll">
+    <table class="table esv-table">
+        <thead>
+            <tr>
+                <th scope="col">{{#str}}course, core{{/str}}</th>
+                <th scope="col">{{#str}}role, core{{/str}}</th>
+                <th scope="col">{{#str}}groupname, enrol_seatvoucher{{/str}}</th>
+                {{#staff}}<th scope="col">{{#str}}actions, core{{/str}}</th>{{/staff}}
+            </tr>
+        </thead>
+        <tbody>
+            {{#rows}}
+            <tr>
+                <th scope="row" class="esv-name">
+                    {{#url}}<a href="{{url}}">{{name}}</a>{{/url}}{{^url}}{{name}}{{/url}}
+                    {{#hidden}}<span class="esv-badge">{{#str}}hiddencourse, enrol_seatvoucher{{/str}}</span>{{/hidden}}
+                    {{#removing}}<span class="esv-badge">{{#str}}beingremoved, enrol_seatvoucher{{/str}}</span>{{/removing}}
+                </th>
+                <td data-label="{{#str}}role, core{{/str}}">{{role}}</td>
+                <td data-label="{{#str}}groupname, enrol_seatvoucher{{/str}}">{{group}}</td>
+                {{#staff}}<td class="esv-links">{{#removable}}<a href="{{removeurl}}">{{#str}}action_removecourse, enrol_seatvoucher{{/str}}</a>{{/removable}}</td>{{/staff}}
+            </tr>
+            {{/rows}}
+        </tbody>
+    </table>
+</div>
+{{/rows.0}}
+{{^rows.0}}<p class="esv-empty">{{#str}}nocourses, enrol_seatvoucher{{/str}}</p>{{/rows.0}}

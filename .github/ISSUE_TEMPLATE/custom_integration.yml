@@ -1,0 +1,58 @@
+name: Custom integration
+description: Ask for a connection to a student information system, CRM, shop or invoicing workflow.
+labels: [integration]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This page is public. Leave out names of clients, prices, passwords, tokens and personal data.
+  - type: input
+    id: system
+    attributes:
+      label: System to connect
+      placeholder: e.g. WooCommerce, Salesforce, an own student information system
+    validations:
+      required: true
+  - type: dropdown
+    id: direction
+    attributes:
+      label: Direction
+      multiple: true
+      options:
+        - The other system creates organisations or pools
+        - The other system changes the number of seats
+        - The other system gives or takes seats
+        - Moodle reports seats, enrolments or completion
+        - Custom export format
+    validations:
+      required: true
+  - type: textarea
+    id: workflow
+    attributes:
+      label: Workflow
+      description: Who does what, in which order, and what should happen by itself?
+    validations:
+      required: true
+  - type: input
+    id: size
+    attributes:
+      label: Size
+      description: Number of client organisations and seats per year, roughly.
+  - type: dropdown
+    id: help
+    attributes:
+      label: What are you looking for?
+      options:
+        - Advice on the existing web services and events
+        - Development, our organisation may sponsor it
+        - We build it ourselves and have questions
+  - type: input
+    id: plugin
+    attributes:
+      label: Plugin version
+      placeholder: e.g. 1.0.0
+  - type: input
+    id: moodle
+    attributes:
+      label: Moodle version
+      placeholder: e.g. 5.3
